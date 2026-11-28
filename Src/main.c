@@ -29,34 +29,47 @@
 
 int main(void)
 { 
+
+  GPIO_Handle_t GPIO_Button = {0} ;
+  GPIO_Button.pGPIOx = GPIOC ;
+  GPIO_Button.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_IN ; 
+  GPIO_Button.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_1 ;
+  
+  GPIO_CLK_Control(GPIOC, ENABLE);
+  GPIO_Init(&GPIO_Button);  
  
   uint8_t Data[] = {"Hello"} ; 
-  GPIO_Handle_t GPIO_UART = {0}  ; 
+  GPIO_Handle_t GPIO_UART = {0}  ;  
   
-  GPIO_UART.pGPIOx = GPIOA ;
+  GPIO_UART.pGPIOx = GPIOC ;
   GPIO_UART.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_AF ; 
-  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_0 ; 
-  GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = 8 ; 
+  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_6 ;
+  GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_USART6 ;
 
-  GPIO_CLK_Control(GPIOA, ENABLE);      
+  GPIO_CLK_Control(GPIOC, ENABLE);
   GPIO_Init(&GPIO_UART);  
   
   UART_Handle_t UARTBB = {0} ; 
-  UARTBB.pUARTx = UART4 ; 
-  UARTBB.UARTConfig.UART_BaudRate = UART_BaudRate_9600 ; 
+  UARTBB.pUARTx = USART6 ;
+  UARTBB.UARTConfig.UART_BaudRate = UART_BaudRate_9600 ;
   UARTBB.UARTConfig.UART_Mode = UART_Mode_TX ; 
   UARTBB.UARTConfig.UART_NStopBits = UART_NStopBits_1 ; 
-  UARTBB.UARTConfig.UART_OverSampling = UART_OVER_8 ; 
+  UARTBB.UARTConfig.UART_OverSampling = UART_OVER_8 ;
   UARTBB.UARTConfig.UART_ParityControl = UART_ParityControl_None ; 
   UARTBB.UARTConfig.UART_WordLength = UART_WordLength_8 ; 
 
-  UART_CLK_Control(UART4 , ENABLE) ;
+  UART_CLK_Control(USART6 , ENABLE) ;
   UART_Init(&UARTBB) ;  
 
-  UART_SendData(&UARTBB , Data , 5) ;
+
+
 
 
   while (1) { 
+      if(GPIO_Pin_Read(GPIO_Button.pGPIOx, GPIO_Button.GPIO_PinConfig.GPIO_Pin_Number) == 1) {
+    	  UART_SendData(&UARTBB , Data , 5) ;
+      }
+
 
   }
 

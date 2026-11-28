@@ -157,10 +157,7 @@ void UART_BR_Control(UART_RegDef_t *pUARTx , uint32_t BaudRate) {
  * oversampling and baud rate. UE (UART enable) is set last.
  */
 void UART_Init(UART_Handle_t *pUARTHandle) { 
- 
-    // enable the peripheral clock first, otherwise writes to the registers have no effect
-    UART_CLK_Control(pUARTHandle->pUARTx , ENABLE) ;
- 
+  
         // ---- Word length: CR1.M (0 = 8 data bits, 1 = 9 data bits) ----
         switch(pUARTHandle->UARTConfig.UART_WordLength) { 
             case UART_WordLength_8: 
@@ -349,7 +346,7 @@ void UART_DeInit(UART_RegDef_t *pUARTx) {
 void UART_SendData(UART_Handle_t *pUARTHandle ,uint8_t *pTxBuffer, uint32_t Len) { 
     uint16_t *pData ;  
  
-    for(int i = 0 ; i< Len ; i++) { 
+    for(uint8_t i = 0 ; i< Len ; i++) { 
  
         // wait until the data register is empty so the next frame can be written
         while(UART_GetFlag_Status(pUARTHandle->pUARTx , UART_SR_TXE) == 0) { 
@@ -380,5 +377,61 @@ void UART_SendData(UART_Handle_t *pUARTHandle ,uint8_t *pTxBuffer, uint32_t Len)
     // after the last frame, wait until the shift register has finished sending it
     while(UART_GetFlag_Status(pUARTHandle->pUARTx , UART_SR_TC) == 0) { 
             //loop until the TC Flag is set (Transmit complete)
+    }
+}
+
+/*
+ * Receives Len frames over UART (blocking: doesn't return until all have arrived).
+ *
+ * pUARTHandle : the UART peripheral and its configuration
+ * pRxBuffer   : where the received data is stored
+ * Len         : number of frames to receive
+ *
+ * 9-bit with no parity stores 2 bytes per frame, so the caller must pass
+ * a uint16_t array (cast to uint8_t *) with room for Len values.
+ * All other formats store 1 byte per frame.
+ *
+ * No timeout or receive error checks yet.
+ */
+void UART_ReceiveData(UART_Handle_t *pUARTHandle , uint8_t *pRxBuffer, uint32_t Len) 
+{ 
+    uint16_t temp ;     // holds the received frame (up to 9 bits)
+
+    for(uint32_t i = 0 ; i< Len ; i++) {  
+
+        while(UART_GetFlag_Status(pUARTHandle->pUARTx , UART_SR_RXNE) == 0)
+        { 
+            //wait until the RXNE Flag is set (Receive not empty)
+        }
+
+        // read DR once per frame; this also clears RXNE
+        temp = (uint16_t)(pUARTHandle->pUARTx->DR) ;
+
+        if(pUARTHandle->UARTConfig.UART_WordLength == UART_WordLength_9) 
+        {
+            if(pUARTHandle->UARTConfig.UART_ParityControl == UART_ParityControl_None) {  
+                // 9 data bits: keep bits 8..0 and write them as 16 bits
+                *(uint16_t *)pRxBuffer = (temp & (uint16_t)0x01FF) ;
+                pRxBuffer += 2 ;        // 2 bytes were stored
+            }
+            else 
+            { 
+                // 8 data bits + parity: keep bits 7..0, removing parity (bit 8)
+                *pRxBuffer = (temp & (uint8_t)0x00FF) ;
+                pRxBuffer++ ;           // 1 byte was stored
+            }
+        }
+        else if(pUARTHandle->UARTConfig.UART_WordLength == UART_WordLength_8) { 
+
+            if(pUARTHandle->UARTConfig.UART_ParityControl == UART_ParityControl_None) {  
+                // 8 data bits: keep bits 7..0
+                *pRxBuffer = ((uint8_t)(temp & (uint8_t)0xFF)) ; 
+            } 
+            else { 
+                // 7 data bits + parity: keep bits 6..0, removing parity (bit 7)
+                *pRxBuffer = ((uint8_t)(temp & (uint8_t)0x7F)) ; 
+            }
+            pRxBuffer++ ;               // 1 byte was stored in either case
+        }
     }
 }

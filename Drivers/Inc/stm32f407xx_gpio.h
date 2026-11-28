@@ -58,6 +58,75 @@
 #define GPIO_PIN_PD   2U   //Pull-Down
 //11 : Reserved
 
+//Options at @GPIO_ALT 
+#define GPIO_ALT_0            0U
+#define GPIO_ALT_1            1U
+#define GPIO_ALT_2            2U
+#define GPIO_ALT_3            3U
+#define GPIO_ALT_4            4U
+#define GPIO_ALT_5            5U
+#define GPIO_ALT_6            6U
+#define GPIO_ALT_7            7U
+#define GPIO_ALT_8            8U
+#define GPIO_ALT_9            9U
+#define GPIO_ALT_10           10U
+#define GPIO_ALT_11           11U
+#define GPIO_ALT_12           12U
+#define GPIO_ALT_13           13U
+#define GPIO_ALT_14           14U
+#define GPIO_ALT_15           15U
+
+/* Alternate function aliases for STM32F407 (see datasheet "Alternate function mapping" table) */
+
+/* AF0 */
+#define GPIO_AF_SYS      GPIO_ALT_0    /* MCO1, MCO2, RTC_50Hz, SWJ, TRACE */
+
+/* AF1 - AF3: timers */
+#define GPIO_AF_TIM1     GPIO_ALT_1
+#define GPIO_AF_TIM2     GPIO_ALT_1
+#define GPIO_AF_TIM3     GPIO_ALT_2
+#define GPIO_AF_TIM4     GPIO_ALT_2
+#define GPIO_AF_TIM5     GPIO_ALT_2
+#define GPIO_AF_TIM8     GPIO_ALT_3
+#define GPIO_AF_TIM9     GPIO_ALT_3
+#define GPIO_AF_TIM10    GPIO_ALT_3
+#define GPIO_AF_TIM11    GPIO_ALT_3
+
+/* AF4: I2C */
+#define GPIO_AF_I2C1     GPIO_ALT_4
+#define GPIO_AF_I2C2     GPIO_ALT_4
+#define GPIO_AF_I2C3     GPIO_ALT_4
+
+/* AF5 - AF6: SPI */
+#define GPIO_AF_SPI1     GPIO_ALT_5
+#define GPIO_AF_SPI2     GPIO_ALT_5
+#define GPIO_AF_SPI3     GPIO_ALT_6
+
+/* AF7 - AF8: USART / UART */
+#define GPIO_AF_USART1   GPIO_ALT_7
+#define GPIO_AF_USART2   GPIO_ALT_7
+#define GPIO_AF_USART3   GPIO_ALT_7
+#define GPIO_AF_UART4    GPIO_ALT_8
+#define GPIO_AF_UART5    GPIO_ALT_8
+#define GPIO_AF_USART6   GPIO_ALT_8
+
+/* AF9: CAN and extra timers */
+#define GPIO_AF_CAN1     GPIO_ALT_9
+#define GPIO_AF_CAN2     GPIO_ALT_9
+#define GPIO_AF_TIM12    GPIO_ALT_9
+#define GPIO_AF_TIM13    GPIO_ALT_9
+#define GPIO_AF_TIM14    GPIO_ALT_9
+
+/* AF10 - AF13: USB, Ethernet, memory/SDIO, camera */
+#define GPIO_AF_OTG_FS   GPIO_ALT_10
+#define GPIO_AF_OTG_HS   GPIO_ALT_10
+#define GPIO_AF_ETH      GPIO_ALT_11
+#define GPIO_AF_FSMC     GPIO_ALT_12
+#define GPIO_AF_SDIO     GPIO_ALT_12
+#define GPIO_AF_DCMI     GPIO_ALT_13
+
+/* AF15 */
+#define GPIO_AF_EVENTOUT GPIO_ALT_15
 
 
 //Config Struct for GPIO
@@ -68,7 +137,7 @@ uint8_t GPIO_Pin_Mode ;       //Options at @GPIO_PIN_MODE
 uint8_t GPIO_Pin_Speed ;      //Options at @GPIO_OUT_SPEED
 uint8_t GPIO_Pin_PUPDR ;      //Options at @GPIO_PIN_PUPD
 uint8_t GPIO_Out_Type ;       //Options at @GPIO_OUT_TYPE
-uint8_t GPIO_AltFun_Mode ;
+uint8_t GPIO_AltFun_Mode ;    //Options at @GPIO_ALT
 
 }GPIO_PinConfig_t;
 
