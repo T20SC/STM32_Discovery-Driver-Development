@@ -100,7 +100,7 @@ void UART_DeInit(UART_RegDef_t *pUARTx) ;                         // pulse the R
 /*--- Data transmission and reception ---*/
 // Blocking (polling) versions
 void UART_SendData(UART_Handle_t *pUARTHandle,uint8_t *pTxBuffer, uint32_t Len);
-void UART_ReceiveData(UART_RegDef_t *pUSARTx, uint8_t *pRxBuffer, uint32_t Len);
+void UART_ReceiveData(UART_Handle_t *pUARTHandle, uint8_t *pRxBuffer, uint32_t Len);
 // Interrupt-driven (non-blocking) versions, return the state of the transfer
 uint8_t UART_SendDataIT(UART_Handle_t *pUSARTHandle,uint8_t *pTxBuffer, uint32_t Len);
 uint8_t UART_ReceiveDataIT(UART_Handle_t *pUSARTHandle, uint8_t *pRxBuffer, uint32_t Len); 

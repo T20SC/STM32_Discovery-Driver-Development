@@ -43,14 +43,14 @@ int main(void)
   
   GPIO_UART.pGPIOx = GPIOC ;
   GPIO_UART.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_AF ; 
-  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_6 ;
-  GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_USART6 ;
+  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_0 ;
+  GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_UART4 ;
 
   GPIO_CLK_Control(GPIOC, ENABLE);
   GPIO_Init(&GPIO_UART);  
   
   UART_Handle_t UARTBB = {0} ; 
-  UARTBB.pUARTx = USART6 ;
+  UARTBB.pUARTx = UART4 ;
   UARTBB.UARTConfig.UART_BaudRate = UART_BaudRate_9600 ;
   UARTBB.UARTConfig.UART_Mode = UART_Mode_TX ; 
   UARTBB.UARTConfig.UART_NStopBits = UART_NStopBits_1 ; 
@@ -58,7 +58,7 @@ int main(void)
   UARTBB.UARTConfig.UART_ParityControl = UART_ParityControl_None ; 
   UARTBB.UARTConfig.UART_WordLength = UART_WordLength_8 ; 
 
-  UART_CLK_Control(USART6 , ENABLE) ;
+  UART_CLK_Control(UART4 , ENABLE) ;
   UART_Init(&UARTBB) ;  
 
 
