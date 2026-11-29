@@ -16,6 +16,8 @@
 /*=                                                        =*/
 /*==========================================================*/
 
+
+/* NVIC ISERx and ICERx Registers (interrupt controllers) */
 #define NVIC_ISER0  ((volatile uint32_t *)0xE000E100) /*Interrupt Set-Enable Register 0*/
 #define NVIC_ISER1  ((volatile uint32_t *)0xE000E104) /*Interrupt Set-Enable Register 1*/
 #define NVIC_ISER2  ((volatile uint32_t *)0xE000E108) /*Interrupt Set-Enable Register 2*/
@@ -26,7 +28,42 @@
 
 #define NVIC_IPR_BASE_ADDR ((volatile uint32_t *)0xE000E400) /*Interrupt Priority Register Base Address*/
 
-#define NO_OF_PR_BITS 4
+#define NO_OF_PR_BITS 4 
+
+/* Systick Registers and Bit Positions */ 
+/*SysTick is a hardware counter that counts down by one on every clock tick. 
+  It runs by itself while your CPU does other things.*/
+
+#define SYST_BASE_ADDR (0xE000E010U) /* Base address of SYST peripheral */
+
+typedef struct {
+
+volatile uint32_t SYST_CSR ;          //OFFSET : 0x00
+volatile uint32_t SYST_RVR ;          //OFFSET : 0x04
+volatile uint32_t SYST_CVR ;          //OFFSET : 0x08
+volatile uint32_t SYST_CALIB ;        //OFFSET : 0x0C
+
+}SYST_RegDef_t; /*The type describing the layout of a SYST peripheral.*/
+
+#define SYST ((SYST_RegDef_t *)SYST_BASE_ADDR)
+
+#define SYST_CSR_ENABLE      0U
+#define SYST_CSR_TICKINT     1U 
+#define SYST_CSR_CLKSOURCE   2U 
+#define SYST_CSR_COUNTFLAG   16U
+
+#define SYST_RVR_RELOAD_L    0U 
+#define SYST_RVR_RELOAD_H    23U 
+
+#define SYST_CVR_CURRENT_L   0U
+#define SYST_CVR_CURRENT_H   23U 
+
+#define SYST_CALIB_TENMS_L   0U
+#define SYST_CALIB_TENMS_H   23U 
+#define SYST_CALIB_SKEW      30U
+#define SYST_CALIB_NOREF     31U
+
+
 /*==========================================================*/ 
 
 /* ===Genric Macros=== */

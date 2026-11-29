@@ -22,56 +22,27 @@
 #include "../Drivers/Inc/stm32f407xx_uart.h"
 #include "../Drivers/Inc/stm32f407xx.h"  
 #include "../Devices/Inc/Seven_Segment.h" 
-#include "../Devices/Inc/LCD.h"
+#include "../Devices/Inc/LCD.h" 
+#include "../Drivers/Inc/stm32f407xx_systick.h"
 #include <string.h>
 
 
-
 int main(void)
-{ 
+{   
+    GPIO_Handle_t GPIO_led1 = {0} ; // handles for the four LEDs 
+    GPIO_led1.pGPIOx = GPIOC ; // LED1 is connected to GPIOC pin 1
+    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_1 ; 
+    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_OUT ;
 
-  GPIO_Handle_t GPIO_Button = {0} ;
-  GPIO_Button.pGPIOx = GPIOC ;
-  GPIO_Button.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_IN ; 
-  GPIO_Button.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_1 ;
-  
-  GPIO_CLK_Control(GPIOC, ENABLE);
-  GPIO_Init(&GPIO_Button);  
- 
-  uint8_t Data[] = {"Hello"} ; 
-  GPIO_Handle_t GPIO_UART = {0}  ;  
-  
-  GPIO_UART.pGPIOx = GPIOC ;
-  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_AF ; 
-  GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_0 ;
-  GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_UART4 ;
+    GPIO_CLK_Control(GPIO_led1.pGPIOx , ENABLE) ; // enable clock for GPIOC
+    GPIO_Init(&GPIO_led1) ; // initialize GPIOC pin 1 as output
+    
+    SYSTICK_Init() ; // initialize SysTick for delay_ms()
 
-  GPIO_CLK_Control(GPIOC, ENABLE);
-  GPIO_Init(&GPIO_UART);  
-  
-  UART_Handle_t UARTBB = {0} ; 
-  UARTBB.pUARTx = UART4 ;
-  UARTBB.UARTConfig.UART_BaudRate = UART_BaudRate_9600 ;
-  UARTBB.UARTConfig.UART_Mode = UART_Mode_TX ; 
-  UARTBB.UARTConfig.UART_NStopBits = UART_NStopBits_1 ; 
-  UARTBB.UARTConfig.UART_OverSampling = UART_OVER_8 ;
-  UARTBB.UARTConfig.UART_ParityControl = UART_ParityControl_None ; 
-  UARTBB.UARTConfig.UART_WordLength = UART_WordLength_8 ; 
-
-  UART_CLK_Control(UART4 , ENABLE) ;
-  UART_Init(&UARTBB) ;  
-
-
-
-
-
-  while (1) { 
-      if(GPIO_Pin_Read(GPIO_Button.pGPIOx, GPIO_Button.GPIO_PinConfig.GPIO_Pin_Number) == 1) {
-    	  UART_SendData(&UARTBB , Data , 5) ;
-      }
-
-
-  }
-
+    while (1) {
+        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, HIGH) ; // turn on LED1 
+        delay_ms(1000) ; // wait for 1 second
+        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, LOW) ; // turn off LED1
+        delay_ms(1000) ; // wait for 1 second
+    }    
 }
-
