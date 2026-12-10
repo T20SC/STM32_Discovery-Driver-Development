@@ -150,6 +150,10 @@ volatile uint32_t AFRH ;                //OFFSET : 0x24
 #define RCC_UART5EN       20U     // RCC_APB1ENR
 #define RCC_USART6EN      5U      // RCC_APB2ENR
 
+/*--- I2C Clock Control Bits (RCC) ---*/
+#define RCC_I2C1EN        21U     // RCC_APB1ENR
+#define RCC_I2C2EN        22U     // RCC_APB1ENR
+#define RCC_I2C3EN        23U     // RCC_APB1ENR
 
 /*--- Clock Prescalars and Clock Selection*/  
 #define RCC_CR_HSION            0U
@@ -454,5 +458,118 @@ typedef struct {
 
 /*==========================================================*/ 
 
+
+
+
+/*==========================================================*/ 
+/* ==== I2C Related Macros and Structure Layout ==== */ 
+
+#define I2C1_BASE_ADDR ((APB1_BASE_ADDR) + 0x5400U)
+#define I2C2_BASE_ADDR ((APB1_BASE_ADDR) + 0x5800U)
+#define I2C3_BASE_ADDR ((APB1_BASE_ADDR) + 0x5C00U) 
+
+typedef struct { 
+
+    volatile uint32_t CR1 ;     //OFFSET : 0x00
+    volatile uint32_t CR2 ;     //OFFSET : 0x04
+    volatile uint32_t OAR1 ;    //OFFSET : 0x08
+    volatile uint32_t OAR2 ;    //OFFSET : 0x0C 
+    volatile uint32_t DR ;      //OFFSET : 0x10
+    volatile uint32_t SR1 ;     //OFFSET : 0x14 
+    volatile uint32_t SR2 ;     //OFFSET : 0x18
+    volatile uint32_t CCR ;     //OFFSET : 0x1C
+    volatile uint32_t TRISE ;   //OFFSET : 0x20
+    volatile uint32_t FLTR ;    //OFFSET : 0x24   (F42x/43x only, reserved on F407)
+
+}I2C_RegDef_t ; 
+
+#define I2C1 ((I2C_RegDef_t *)I2C1_BASE_ADDR)   /*Pointer to the I2C1 peripheral.*/
+#define I2C2 ((I2C_RegDef_t *)I2C2_BASE_ADDR)   /*Pointer to the I2C2 peripheral.*/ 
+#define I2C3 ((I2C_RegDef_t *)I2C3_BASE_ADDR)   /*Pointer to the I2C3 peripheral.*/
+
+/*--- I2C CR1 Register Bits ---*/ 
+#define I2C_CR1_PE          0U
+#define I2C_CR1_SMBUS       1U
+#define I2C_CR1_SMBTYPE     3U
+#define I2C_CR1_ENARP       4U
+#define I2C_CR1_ENPEC       5U
+#define I2C_CR1_ENGC        6U
+#define I2C_CR1_NOSTRETCH   7U
+#define I2C_CR1_START       8U
+#define I2C_CR1_STOP        9U
+#define I2C_CR1_ACK         10U
+#define I2C_CR1_POS         11U
+#define I2C_CR1_PEC         12U
+#define I2C_CR1_ALERT       13U
+#define I2C_CR1_SWRST       15U 
+
+/*--- I2C CR2 Register Bits ---*/
+#define I2C_CR2_FREQ_L      0U
+#define I2C_CR2_FREQ_H      5U
+#define I2C_CR2_ITERREN     8U
+#define I2C_CR2_ITEVTEN     9U
+#define I2C_CR2_ITBUFEN     10U
+#define I2C_CR2_DMAEN       11U
+#define I2C_CR2_LAST        12U
+
+/*--- I2C OAR1 Register Bits ---*/
+#define I2C_OAR1_ADD0       0U
+#define I2C_OAR1_ADD_L      1U
+#define I2C_OAR1_ADD_H      7U 
+#define I2C_OAR1_ADD98_L     8U
+#define I2C_OAR1_ADD98_H     9U
+
+#define I2C_OAR1_BIT14      14U   // RM: must be kept at 1 by software
+
+#define I2C_OAR1_ADDMODE    15U 
+
+/*--- I2C OAR2 Register Bits ---*/
+#define I2C_OAR2_ENDUAL    0U
+#define I2C_OAR2_ADD2_L    1U
+#define I2C_OAR2_ADD2_H    7U
+
+/*--- I2C SR1 Register Bits ---*/ 
+#define I2C_SR1_SB          0U
+#define I2C_SR1_ADDR        1U
+#define I2C_SR1_BTF         2U
+#define I2C_SR1_ADD10       3U
+#define I2C_SR1_STOPF       4U
+#define I2C_SR1_RXNE        6U
+#define I2C_SR1_TXE         7U
+#define I2C_SR1_BERR        8U
+#define I2C_SR1_ARLO        9U
+#define I2C_SR1_AF          10U
+#define I2C_SR1_OVR         11U
+#define I2C_SR1_PECERR      12U
+#define I2C_SR1_TIMEOUT     14U
+#define I2C_SR1_SMBALERT    15U
+
+/*--- I2C SR2 Register Bits ---*/
+#define I2C_SR2_MSL         0U 
+#define I2C_SR2_BUSY        1U
+#define I2C_SR2_TRA         2U
+#define I2C_SR2_GENCALL     4U
+#define I2C_SR2_SMBDEFAULT  5U
+#define I2C_SR2_SMBHOST     6U
+#define I2C_SR2_DUALF       7U
+#define I2C_SR2_PEC_L       8U
+#define I2C_SR2_PEC_H       15U
+
+/*---I2C CCR Register Bits ---*/
+#define I2C_CCR_CCR_L       0U
+#define I2C_CCR_CCR_H       11U
+#define I2C_CCR_DUTY        14U
+#define I2C_CCR_FS          15U
+
+/*--- I2C TRISE Register Bits ---*/
+#define I2C_TRISE_TRISE_L   0U
+#define I2C_TRISE_TRISE_H   5U
+
+/*--- I2C FLTR Register Bits ---*/
+#define I2C_FLTR_DNF_L      0U
+#define I2C_FLTR_DNF_H      3U
+#define I2C_FLTR_ANOFF      4U
+
+/*==========================================================*/ 
 
 #endif /* STM32F407XX_H_ */
