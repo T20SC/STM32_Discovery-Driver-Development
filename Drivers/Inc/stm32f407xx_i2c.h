@@ -21,7 +21,6 @@
 /*==========================*/
 
 
-
 typedef struct {
 
     uint32_t I2C_SCLSpeed ;         //Options at @I2C_SCLSpeed
@@ -37,5 +36,19 @@ typedef struct {
     I2C_Config_t I2CConfig ;        //Holds the I2Cx(1:3) Configs
 
 }I2C_Handle_t;
+
+void I2C_CLK_Control(I2C_RegDef_t *pI2Cx , uint8_t status) ;   // enable/disable the peripheral clock in RCC 
+//Status  1-> Enable , 0-> Disable  
+void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) ;   // set/clear PE (CR1)
+
+void I2C_Init(I2C_Handle_t *pI2CHandle) ;                      // clock + frame format + baud + mode, then PE
+void I2C_DeInit(I2C_RegDef_t *pI2Cx) ;                         // pulse the RCC reset bit (registers back to default)
+
+
+void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
+void I2C_IRQPriority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
+
+void I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName) ;  // read a status flag from SR1 or SR2
+
 
 #endif //STM32F407XX_I2C_H_
