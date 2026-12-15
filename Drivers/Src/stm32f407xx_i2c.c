@@ -35,3 +35,23 @@ void I2C_CLK_Control(I2C_RegDef_t *pI2Cx , uint8_t status) {
             break ; 
     }
 }
+
+/*=======================================================================
+ * @fn          - I2C_PeripheralControl
+ * @brief       - This function enables or disables the I2C peripheral by setting or clearing the PE bit in the CR1 register.
+ * @param[in]   - pI2Cx: Pointer to the I2C peripheral (I2C1, I2C2, or I2C3).
+ * @param[in]   - status: HIGH to enable the peripheral, LOW to disable the peripheral.
+ * @return      - None
+ * @note        - This function modifies the CR1 register of the specified I2C peripheral to control its operation.
+ *=====================================================================*/
+void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) { 
+    switch(status) {
+        case HIGH : 
+            SET_BIT(pI2Cx->CR1 , I2C_CR1_PE) ; 
+            break ; 
+
+        case LOW : 
+            CLR_BIT(pI2Cx->CR1 , I2C_CR1_PE) ; 
+            break ; 
+    }
+}
