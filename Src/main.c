@@ -28,21 +28,31 @@
 
 
 int main(void)
-{   
-    GPIO_Handle_t GPIO_led1 = {0} ; // handles for the four LEDs 
-    GPIO_led1.pGPIOx = GPIOC ; // LED1 is connected to GPIOC pin 1
-    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_1 ; 
-    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_OUT ;
+{    
 
-    GPIO_CLK_Control(GPIO_led1.pGPIOx , ENABLE) ; // enable clock for GPIOC
-    GPIO_Init(&GPIO_led1) ; // initialize GPIOC pin 1 as output
-    
-    SYSTICK_Init() ; // initialize SysTick for delay_ms()
+GPIO_Handle_t GPIO_UART = {0};
+GPIO_UART.pGPIOx = GPIOC;
+GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_10;
+GPIO_UART.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_AF;
+GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_UART4;
+
+GPIO_CLK_Control(GPIO_UART.pGPIOx, ENABLE);
+GPIO_Init(&GPIO_UART);
+
+UART_Handle_t huart = {0};
+huart.pUARTx = UART4;                 // whichever one you chose
+huart.UARTConfig.UART_BaudRate       = 115200;
+huart.UARTConfig.UART_WordLength     = UART_WordLength_8;
+huart.UARTConfig.UART_ParityControl  = UART_ParityControl_None;
+huart.UARTConfig.UART_NStopBits      = UART_NStopBits_1;
+huart.UARTConfig.UART_Mode           = UART_Mode_TX;
+huart.UARTConfig.UART_HWFlowControl  = UART_HW_FC_NONE;
+huart.UARTConfig.UART_OverSampling   = UART_OVER_16; 
+
+UART_CLK_Control(huart.pUARTx, ENABLE);
+UART_Init(&huart);
 
     while (1) {
-        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, HIGH) ; // turn on LED1 
-        delay_ms(1000) ; // wait for 1 second
-        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, LOW) ; // turn off LED1
-        delay_ms(1000) ; // wait for 1 second
+
     }    
 }
