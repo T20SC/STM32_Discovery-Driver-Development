@@ -1,4 +1,5 @@
-#include "../Inc/stm32f407xx_i2c.h" 
+#include "../Inc/stm32f407xx_i2c.h"  
+#include "../Inc/stm32f407xx_rcc.h" 
 
 /*=======================================================================
  * @fn          - I2C_CLK_Control
@@ -56,8 +57,65 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) {
     }
 }
 
+/*=======================================================================
+ * @fn          - I2C_Init
+ * @brief       - This function initializes the I2C peripheral with the specified configuration.
+ * @param[in]   - pI2CHandle: Pointer to the I2C handle containing the peripheral base address and configuration.
+ * @return      - None
+ * @note        - This function configures the CR1, CR2, OAR1,CCR and TRISE registers of the specified I2C peripheral based on the provided configuration.
+ *=====================================================================*/
 void I2C_Init(I2C_Handle_t *pI2CHandle) { 
 
+    I2C_PeripheralControl(pI2CHandle->pI2Cx , DISABLE) ; //Disable the I2C Peripheral (Clear PE Bit in CR1 Register) to Configure the I2C Peripheral (RM: Page 859)
+
+    //Configure the Freq Field in CR2 Register
+    uint32_t CLK = 0 ; 
+    CLK = RCC_GetAPB1_CLK() ; //Get the APB1 Clock Frequency   
+    uint8_t FREQ = CLK / 1000000 ;  //Convert to From Hz to MHz (1 MHz = 1,000,000 Hz) 
+    WRITE_FIELD(pI2CHandle->pI2Cx->CR2 , I2C_CR2_FREQ_H ,I2C_CR2_FREQ_L , FREQ) ; //Write the FREQ value to CR2 Register (Bits 5:0) 
+
+    //Configure the Device Address in OAR1 Register ADD (7-bit Addressing Mode) Bit(1-7) 
+    uint8_t DeviceAddress = pI2CHandle->I2CConfig.I2C_DeviceAddress ; //Get the Device Address from the I2C_Config_t structure
+    WRITE_FIELD(pI2CHandle->pI2Cx->OAR1 , I2C_OAR1_ADD_H , I2C_OAR1_ADD_L , DeviceAddress) ; //Write the Device Address to OAR1 Register (Bits 7:1)
+    
+    /*================================================*/
+    SET_BIT(pI2CHandle->pI2Cx->OAR1 , I2C_OAR1_BIT14) ;  //Refrence Manual: Bit 14 of OAR1 must be kept at 1 by software (RM: Page 859)
+    /*================================================*/ 
+
+    //CCR Register Configuration (Clock Control Register) and Calculation  
+    uint32_t CCRValue = 0 ;
+    if(pI2CHandle->I2CConfig.I2C_SCLSpeed <= I2C_SCL_SPEED_S_100K) {  
+        CLR_BIT(pI2CHandle->pI2Cx->CCR , I2C_CCR_FS) ; //Clear the FS bit in CCR Register to enable Standard Mode (Bit 15)
+        //Standard Mode (100KHz) 
+        //T_Low = T_high = CCR * T_PCLK1 (T_PCLK1 = 1 / F_PCLK1) 
+        // CCR = F_PCLK1 / (2 * I2C_SCLSpeed) 
+        CCRValue = DIV_CEIL(CLK, (2U * pI2CHandle->I2CConfig.I2C_SCLSpeed))  ; //Calculating CCR And Masking to 12 bits (CCR is 12 bits wide)
+        WRITE_FIELD(pI2CHandle->pI2Cx->CCR , I2C_CCR_CCR_H , I2C_CCR_CCR_L , CCRValue) ; //Write the CCR value to CCR Register (Bits 11:0)
+
+    } 
+    else if(pI2CHandle->I2CConfig.I2C_SCLSpeed <= I2C_SCL_SPEED_F_400K) {  
+        SET_BIT(pI2CHandle->pI2Cx->CCR , I2C_CCR_FS) ; //Set the FS bit in CCR Register to enable Fast Mode (Bit 15)
+
+        //Fast Mode (400KHz) 
+        //T_Low = CCR * T_PCLK1 (T_PCLK1 = 1 / F_PCLK1) 
+        //T_High = CCR * T_PCLK1 * DutyCycle (DutyCycle = 2 or 16/9) 
+        // CCR = F_PCLK1 / (3 * I2C_SCLSpeed) for DutyCycle = 2 
+        // CCR = F_PCLK1 / (25 * I2C_SCLSpeed) for DutyCycle = 16/9 
+        if(pI2CHandle->I2CConfig.I2C_FMDutyCycle == I2C_FM_DUTY_2) { 
+            CCRValue = DIV_CEIL(CLK, 3U * pI2CHandle->I2CConfig.I2C_SCLSpeed) ; 
+            CLR_BIT(pI2CHandle->pI2Cx->CCR , I2C_CCR_DUTY) ; //Clear the DUTY bit in CCR Register to set Duty Cycle to 2 (Bit 14)
+        } 
+        else if(pI2CHandle->I2CConfig.I2C_FMDutyCycle == I2C_FM_DUTY_16_9) { 
+            CCRValue = DIV_CEIL(CLK, 25U * pI2CHandle->I2CConfig.I2C_SCLSpeed)  ; 
+            SET_BIT(pI2CHandle->pI2Cx->CCR , I2C_CCR_DUTY) ; //Set the DUTY bit in CCR Register to set Duty Cycle to 16/9 (Bit 14)
+
+        }
+    WRITE_FIELD(pI2CHandle->pI2Cx->CCR , I2C_CCR_CCR_H , I2C_CCR_CCR_L , CCRValue) ; //Write the CCR value to CCR Register (Bits 11:0)
+}
+
+    
+
+    I2C_PeripheralControl(pI2CHandle->pI2Cx , ENABLE) ; //Enable the I2C Peripheral (Set PE Bit in CR1 Register)
     //Configure the ACK Control (1-> Enable , 0-> Disable) 
     switch (pI2CHandle->I2CConfig.I2C_ACKControl)
     {
@@ -73,15 +131,26 @@ void I2C_Init(I2C_Handle_t *pI2CHandle) {
         //Do Nothing
         break;
     }
+} 
 
-    //Configure the Freq Field in CR2 Register
-    uint32_t CLK = 0 ; 
-    CLK = RCC_GetAPB1_CLK() ; //Get the APB1 Clock Frequency   
-    uint8_t FREQ = CLK / 1000000 ;  //Convert to From MHz to Hz (1 MHz = 1,000,000 Hz) 
-    WRITE_FIELD(pI2CHandle->pI2Cx->CR2 , I2C_CR2_FREQ_H ,I2C_CR2_FREQ_L , FREQ) ; //Write the FREQ value to CR2 Register (Bits 5:0) 
-
-    //Configure the Device Address in OAR1 Register ADD (7-bit Addressing Mode) Bit(1-7) 
-    uint8_t DeviceAddress = pI2CHandle->I2CConfig.I2C_DeviceAddress ; //Get the Device Address from the I2C_Config_t structure
-    WRITE_FIELD(pI2CHandle->pI2Cx->OAR1 , I2C_OAR1_ADD_H , I2C_OAR1_ADD_L , DeviceAddress) ; //Write the Device Address to OAR1 Register (Bits 7:1)
-
+/*=======================================================================
+ * @fn          - I2C_DeInit
+ * @brief       - This function de-initializes the I2C peripheral by resetting its registers to default values.
+ * @param[in]   - pI2Cx: Pointer to the I2C peripheral (I2C1, I2C2, or I2C3).
+ * @return      - None
+ * @note        - This function asserts and releases the reset bit in the RCC APB1RSTR register for the specified I2C peripheral.
+ *=====================================================================*/
+void I2C_DeInit(I2C_RegDef_t *pI2Cx) { 
+    if(pI2Cx == I2C1) {
+        SET_BIT(RCC->APB1RSTR , RCC_I2C1EN) ; // assert reset
+        CLR_BIT(RCC->APB1RSTR , RCC_I2C1EN) ; // release reset
+    } 
+    else if(pI2Cx == I2C2) {
+        SET_BIT(RCC->APB1RSTR , RCC_I2C2EN) ; // assert reset
+        CLR_BIT(RCC->APB1RSTR , RCC_I2C2EN) ; // release reset
+    } 
+    else if(pI2Cx == I2C3) {
+        SET_BIT(RCC->APB1RSTR , RCC_I2C3EN) ; // assert reset
+        CLR_BIT(RCC->APB1RSTR , RCC_I2C3EN) ; // release reset
+    }
 }
