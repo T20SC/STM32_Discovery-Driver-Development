@@ -48,7 +48,7 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) ;                         // pulse the RCC 
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
 void I2C_IRQPriority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
 
-void I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName) ;  // read a status flag from SR1 or SR2
+uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName) ;  // read a status flag from SR1 or SR2
 
 
 #endif //STM32F407XX_I2C_H_
