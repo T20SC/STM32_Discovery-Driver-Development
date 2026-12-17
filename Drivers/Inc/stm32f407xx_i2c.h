@@ -2,7 +2,10 @@
 #define STM32F407XX_I2C_H_
 
 #include "stm32f407xx.h"    
-#include "../../Utils/Inc/bitmath.h"
+#include "../../Utils/Inc/bitmath.h" 
+
+#define I2C_SR1 0U  
+#define I2C_SR2 1U
 
 /*=== I2C SCL Speed ===*/
 #define I2C_SCL_SPEED_S_100K   100000U   //Standard Mode 100Khz
@@ -44,11 +47,13 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) ;   // set/clea
 void I2C_Init(I2C_Handle_t *pI2CHandle) ;                      // clock + frame format + baud + mode, then PE
 void I2C_DeInit(I2C_RegDef_t *pI2Cx) ;                         // pulse the RCC reset bit (registers back to default)
 
+void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ;  // send data in master mode
+void I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ;  // receive data in master mode
 
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
 void I2C_IRQPriority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
 
-uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName) ;  // read a status flag from SR1 or SR2
+uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName , uint8_t SRx) ;  // read a status flag from SR1 or SR2
 
 
 #endif //STM32F407XX_I2C_H_
