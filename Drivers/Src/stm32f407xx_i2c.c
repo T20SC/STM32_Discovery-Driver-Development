@@ -1,6 +1,18 @@
 #include "../Inc/stm32f407xx_i2c.h"  
 #include "../Inc/stm32f407xx_rcc.h" 
 
+uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName , uint8_t SRx) { 
+    if(SRx == I2C_SR1) { 
+        return GET_BIT(pI2Cx->SR1 , FlagName) ; 
+    } 
+    else if(SRx == I2C_SR2) { 
+        return GET_BIT(pI2Cx->SR2 , FlagName) ; 
+    } 
+    else { 
+        return RESET ; //Invalid SRx value
+    }
+}
+
 /*=======================================================================
  * @fn          - I2C_CLK_Control
  * @brief       - This function enables or disables the peripheral clock for the given I2C peripheral.
@@ -153,4 +165,12 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
         SET_BIT(RCC->APB1RSTR , RCC_I2C3EN) ; // assert reset
         CLR_BIT(RCC->APB1RSTR , RCC_I2C3EN) ; // release reset
     }
+}
+
+
+void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
+    //1. Generate Start Condition
+    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ; //Set the START bit in CR1 to generate Start Condition (Bit) 
+
+
 }
