@@ -1,6 +1,15 @@
 #include "../Inc/stm32f407xx_i2c.h"  
 #include "../Inc/stm32f407xx_rcc.h" 
 
+/*=======================================================================
+ * @fn          - I2C_GetFlagStatus
+ * @brief       - This function reads the status of a specific flag from the I2C peripheral's status registers (SR1 or SR2).
+ * @param[in]   - pI2Cx: Pointer to the I2C peripheral (I2C1, I2C2, or I2C3).
+ * @param[in]   - FlagName: The specific flag to check (e.g., I2C_SR1_SB, I2C_SR1_ADDR, etc.).
+ * @param[in]   - SRx: Specifies which status register to read from (I2C_SR1 or I2C_SR2).
+ * @return      - Returns 1 if the flag is set, 0 if the flag is not set, and RESET for invalid SRx values.
+ * @note        - This function uses bitwise operations to check the status of the specified flag in the appropriate status register.
+ *=====================================================================*/
 uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName , uint8_t SRx) { 
     if(SRx == I2C_SR1) { 
         return GET_BIT(pI2Cx->SR1 , FlagName) ; 
@@ -167,10 +176,58 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
     }
 }
 
-
+/*=======================================================================
+ * @fn          - I2C_MasterSendData
+ * @brief       - This function sends data from the master to a slave device over the I2C bus.
+ * @param[in]   - pI2CHandle: Pointer to the I2C handle containing the peripheral base address and configuration.
+ * @param[in]   - pTxBuffer: Pointer to the data buffer containing the data to be sent.
+ * @param[in]   - Len: Length of the data to be sent (in bytes).
+ * @param[in]   - SlaveAddr: 7-bit address of the slave device and 1-bit R/nW bit (0 for write, 1 for read).
+ * @param[in]   - Sr: Repeated start condition flag (1 for repeated start, 0 for stop condition).
+ * @return      - None
+ * @note        - This function generates a start condition, sends the slave address, and transmits the data bytes in a blocking manner.
+ *=====================================================================*/
 void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
     //1. Generate Start Condition
     SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ; //Set the START bit in CR1 to generate Start Condition (Bit) 
 
+    //2. Confirm that Start Generation is completed by checking the SB flag in the SR1 register (SB = 1)
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_SB , I2C_SR1)) { 
+        //Wait until SB flag is set in SR1 register (SB = 1)
+        //Reading the SR1 register clears the SB flag (RM: Page 863) 
+    } 
 
+    //3. Send the Address of the Slave with R/nW bit 
+    SlaveAddr = SlaveAddr << 1 ; //Left Shift the Slave Address by 1 to make space for R/nW bit (Bit 0)
+    SlaveAddr &= ~(1U) ; //Clear the R/nW bit (Bit 0) to indicate Write operation (0 = Write, 1 = Read)
+    pI2CHandle->pI2Cx->DR = SlaveAddr ; //Write the Slave Address to the Data Register (DR) to send it on the bus
+
+    //4. Confirm that Address Phase is completed by checking the ADDR flag in the SR1 register (ADDR = 1)
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_ADDR , I2C_SR1)) { 
+        //Wait until ADDR flag is set in SR1 register (ADDR = 1)
+        //Reading the SR1 register followed by reading the SR2 register clears the ADDR flag (RM: Page 863) 
+    } 
+    //5. Clear the ADDR flag by reading by reading SR2 (RM: Page 863) / SR1 Was Read by step 4
+    uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 register (to clear ADDR flag) 
+    (void)dummy_read ; //Suppress unused variable warning
+
+    //6. Send the Data until Len becomes 0 
+    while (Len > 0) { 
+        while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1)) { 
+            //Wait until TXE flag is set in SR1 register (TXE = 1)
+            //TXE = 1 indicates that the Data Register (DR) is empty and ready for new data
+        } 
+        pI2CHandle->pI2Cx->DR = *pTxBuffer ; //Write the Data to the Data Register (DR) to send it on the bus
+        pTxBuffer++ ; //Increment the buffer pointer to point to the next byte of data
+        Len-- ; //Decrement the length of data to be sent
+    }
+
+    //7. When Len becomes 0, wait for TXE = 1 and BTF = 1 before generating the STOP condition 
+    //When BTF = 1 SCL will be stretched low (SCL = 0) until the STOP condition is generated
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1) && !I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_BTF , I2C_SR1)) { 
+        //Wait until TXE and BTF flags are set in SR1 register (TXE = 1 and BTF = 1) 
+    } 
+
+    //8. Generate STOP condition 
+    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
 }
