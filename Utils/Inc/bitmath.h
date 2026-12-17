@@ -54,4 +54,8 @@
 #define WRITE_FIELD(REG, HIGH, LOW, VAL) \
     ((REG) = ((REG) & ~FIELD_MASK(HIGH, LOW)) | (((uint32_t)(VAL) << (LOW)) & FIELD_MASK(HIGH, LOW)))
 
+
+/* Computes the ceiling of a/b, avoiding floating point arithmetic. */
+#define DIV_CEIL(a, b)  (((a) + (b) - 1U) / (b)) 
+
 #endif /* BITMATH_H_ */
