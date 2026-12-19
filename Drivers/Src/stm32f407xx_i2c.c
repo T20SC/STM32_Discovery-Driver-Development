@@ -266,8 +266,10 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
         }
     } 
 
-    //8. Generate STOP condition 
-    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9) 
+    //8. STOP unless the caller wants a repeated start
+    if (Sr == 0) {
+        SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
+    }
     
     return SET ; //Return from the function as the data has been sent successfully
 } 

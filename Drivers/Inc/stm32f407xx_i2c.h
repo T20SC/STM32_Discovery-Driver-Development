@@ -47,8 +47,8 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) ;   // set/clea
 void I2C_Init(I2C_Handle_t *pI2CHandle) ;                      // clock + frame format + baud + mode, then PE
 void I2C_DeInit(I2C_RegDef_t *pI2Cx) ;                         // pulse the RCC reset bit (registers back to default)
 
-uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr);  // send data in master mode
-void I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr) ;  // receive data in master mode
+uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr);  // send data in master mode
+uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ;  // receive data in master mode
 
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
 void I2C_IRQPriority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
