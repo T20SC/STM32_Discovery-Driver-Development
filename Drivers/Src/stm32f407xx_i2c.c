@@ -84,6 +84,7 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx , uint8_t status) {
  * @param[in]   - pI2CHandle: Pointer to the I2C handle containing the peripheral base address and configuration.
  * @return      - None
  * @note        - This function configures the CR1, CR2, OAR1,CCR and TRISE registers of the specified I2C peripheral based on the provided configuration.
+ * @note        - Clock Must be enabled before calling this function.
  *=====================================================================*/
 void I2C_Init(I2C_Handle_t *pI2CHandle) { 
 
@@ -118,8 +119,6 @@ void I2C_Init(I2C_Handle_t *pI2CHandle) {
         SET_BIT(pI2CHandle->pI2Cx->CCR , I2C_CCR_FS) ; //Set the FS bit in CCR Register to enable Fast Mode (Bit 15)
 
         //Fast Mode (400KHz) 
-        //T_Low = CCR * T_PCLK1 (T_PCLK1 = 1 / F_PCLK1) 
-        //T_High = CCR * T_PCLK1 * DutyCycle (DutyCycle = 2 or 16/9) 
         // CCR = F_PCLK1 / (3 * I2C_SCLSpeed) for DutyCycle = 2 
         // CCR = F_PCLK1 / (25 * I2C_SCLSpeed) for DutyCycle = 16/9 
         if(pI2CHandle->I2CConfig.I2C_FMDutyCycle == I2C_FM_DUTY_2) { 
@@ -135,8 +134,27 @@ void I2C_Init(I2C_Handle_t *pI2CHandle) {
 }
 
     
-
-    I2C_PeripheralControl(pI2CHandle->pI2Cx , ENABLE) ; //Enable the I2C Peripheral (Set PE Bit in CR1 Register)
+    //Configure the TRISE Register (Maximum Rise Time)
+    if(pI2CHandle->I2CConfig.I2C_SCLSpeed <= I2C_SCL_SPEED_S_100K) { 
+        //Standard Mode (100KHz) 
+        //TRISE = (Maximum Rise Time / T_PCLK1) + 1 
+        //Maximum Rise Time = 1000ns (RM: Page 866)
+        uint32_t TRISEValue = (CLK / 1000000U) + 1 ; //Calculating TRISE / Trise = 1 MicroSecond
+        WRITE_FIELD(pI2CHandle->pI2Cx->TRISE , I2C_TRISE_TRISE_H , I2C_TRISE_TRISE_L , TRISEValue) ; //Write the TRISE value to TRISE Register (Bits 5:0)
+    } 
+    else if(pI2CHandle->I2CConfig.I2C_SCLSpeed <= I2C_SCL_SPEED_F_400K) { 
+        //Fast Mode (400KHz) 
+        //TRISE = (Maximum Rise Time / T_PCLK1) + 1 
+        //Maximum Rise Time = 300ns (RM: Page 866)
+        uint32_t TRISEValue = ((CLK / 1000000U) * 3U) / 10U  + 1U; //Calculating TRISE / Trise = 0.3 MicroSecond
+        WRITE_FIELD(pI2CHandle->pI2Cx->TRISE , I2C_TRISE_TRISE_H , I2C_TRISE_TRISE_L , TRISEValue) ; //Write the TRISE value to TRISE Register (Bits 5:0)
+    }
+    else { 
+        //Invalid SCL Speed
+        //Do Nothing
+    }
+ 
+    I2C_PeripheralControl(pI2CHandle->pI2Cx , ENABLE) ; //Enable the I2C Peripheral to set ACK bit in CR1 Register (RM: Page 859)
     //Configure the ACK Control (1-> Enable , 0-> Disable) 
     switch (pI2CHandle->I2CConfig.I2C_ACKControl)
     {
