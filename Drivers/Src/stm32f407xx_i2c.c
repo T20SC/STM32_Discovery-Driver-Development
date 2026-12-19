@@ -223,7 +223,13 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t
     //4. Confirm that Address Phase is completed by checking the ADDR flag in the SR1 register (ADDR = 1)
     while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_ADDR , I2C_SR1)) { 
         //Wait until ADDR flag is set in SR1 register (ADDR = 1)
-        //Reading the SR1 register followed by reading the SR2 register clears the ADDR flag (RM: Page 863) 
+        //Reading the SR1 register followed by reading the SR2 register clears the ADDR flag (RM: Page 863)  
+        if(I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_AF , I2C_SR1)) { 
+            //If NACK is received from the slave (AF = 1), generate STOP condition and return 
+            CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);   // clear the sticky flag
+            SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
+            return ; //Return from the function as the slave did not acknowledge the address
+        }
     } 
     //5. Clear the ADDR flag by reading by reading SR2 (RM: Page 863) / SR1 Was Read by step 4
     uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 register (to clear ADDR flag) 
@@ -242,7 +248,7 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t
 
     //7. When Len becomes 0, wait for TXE = 1 and BTF = 1 before generating the STOP condition 
     //When BTF = 1 SCL will be stretched low (SCL = 0) until the STOP condition is generated
-    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1) && !I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_BTF , I2C_SR1)) { 
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1) || !I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_BTF , I2C_SR1)) { 
         //Wait until TXE and BTF flags are set in SR1 register (TXE = 1 and BTF = 1) 
     } 
 
