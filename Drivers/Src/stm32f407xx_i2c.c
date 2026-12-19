@@ -205,7 +205,12 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
  * @return      - uint8_t
  * @note        - This function generates a start condition, sends the slave address, and transmits the data bytes in a blocking manner.
  *=====================================================================*/
-uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
+uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) {  
+
+    while (GET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP)) { 
+        // previous STOP still in progress
+    }   
+
     //1. Generate Start Condition
     SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ; //Set the START bit in CR1 to generate Start Condition (Bit) 
 
