@@ -202,7 +202,7 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
  * @param[in]   - Len: Length of the data to be sent (in bytes).
  * @param[in]   - SlaveAddr: 7-bit address of the slave device and 1-bit R/nW bit (0 for write, 1 for read).
  * @param[in]   - Sr: Repeated start condition flag (1 for repeated start, 0 for stop condition).
- * @return      - None
+ * @return      - uint8_t
  * @note        - This function generates a start condition, sends the slave address, and transmits the data bytes in a blocking manner.
  *=====================================================================*/
 uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
@@ -240,6 +240,13 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
         while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1)) { 
             //Wait until TXE flag is set in SR1 register (TXE = 1)
             //TXE = 1 indicates that the Data Register (DR) is empty and ready for new data
+
+            //Check for NACK from the slave (AF = 1)
+            if (I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_SR1_AF, I2C_SR1)) {
+                CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);
+                SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
+                return RESET;
+            }
         } 
         pI2CHandle->pI2Cx->DR = *pTxBuffer ; //Write the Data to the Data Register (DR) to send it on the bus
         pTxBuffer++ ; //Increment the buffer pointer to point to the next byte of data
@@ -249,7 +256,14 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
     //7. When Len becomes 0, wait for TXE = 1 and BTF = 1 before generating the STOP condition 
     //When BTF = 1 SCL will be stretched low (SCL = 0) until the STOP condition is generated
     while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_TXE , I2C_SR1) || !I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_BTF , I2C_SR1)) { 
-        //Wait until TXE and BTF flags are set in SR1 register (TXE = 1 and BTF = 1) 
+        //Wait until TXE and BTF flags are set in SR1 register (TXE = 1 and BTF = 1)  
+
+        //Check for NACK from the slave (AF = 1)
+        if (I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_SR1_AF, I2C_SR1)) {
+            CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);
+            SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
+            return RESET;
+        }
     } 
 
     //8. Generate STOP condition 
