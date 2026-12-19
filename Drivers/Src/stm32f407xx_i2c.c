@@ -205,7 +205,7 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
  * @return      - None
  * @note        - This function generates a start condition, sends the slave address, and transmits the data bytes in a blocking manner.
  *=====================================================================*/
-void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
+uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
     //1. Generate Start Condition
     SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ; //Set the START bit in CR1 to generate Start Condition (Bit) 
 
@@ -228,7 +228,7 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t
             //If NACK is received from the slave (AF = 1), generate STOP condition and return 
             CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);   // clear the sticky flag
             SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
-            return ; //Return from the function as the slave did not acknowledge the address
+            return RESET; //Return from the function as the slave did not acknowledge the address
         }
     } 
     //5. Clear the ADDR flag by reading by reading SR2 (RM: Page 863) / SR1 Was Read by step 4
@@ -253,5 +253,7 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t
     } 
 
     //8. Generate STOP condition 
-    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
-}
+    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9) 
+    
+    return SET ; //Return from the function as the data has been sent successfully
+} 
