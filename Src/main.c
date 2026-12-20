@@ -24,11 +24,13 @@
 #include "../Drivers/Inc/stm32f407xx_uart.h" 
 #include "../Drivers/Inc/stm32f407xx_systick.h" 
 #include "../Utils/Inc/bitmath.h" 
-
+#include "../Devices/Inc/oled.h"
 
 int main(void)
 {
-    while (1) {
-        
+    
+
+    while (1){ 
+
     }
 }
