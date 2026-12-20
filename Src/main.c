@@ -15,34 +15,20 @@
  *
  ******************************************************************************
  */
-
 #include <stdint.h>
-#include "../Drivers/Inc/stm32f407xx_spi.h"  
-#include "../Drivers/Inc/stm32f407xx_gpio.h"   
-#include "../Drivers/Inc/stm32f407xx_uart.h"
-#include "../Drivers/Inc/stm32f407xx.h"  
-#include "../Devices/Inc/Seven_Segment.h" 
-#include "../Devices/Inc/LCD.h" 
-#include "../Drivers/Inc/stm32f407xx_systick.h"
-#include <string.h>
+#include "../Drivers/Inc/stm32f407xx.h"
+#include "../Drivers/Inc/stm32f407xx_gpio.h" 
+#include "../Drivers/Inc/stm32f407xx_i2c.h"
+#include "../Drivers/Inc/stm32f407xx_rcc.h"
+#include "../Drivers/Inc/stm32f407xx_spi.h"
+#include "../Drivers/Inc/stm32f407xx_uart.h" 
+#include "../Drivers/Inc/stm32f407xx_systick.h" 
+#include "../Utils/Inc/bitmath.h" 
 
 
 int main(void)
-{   
-    GPIO_Handle_t GPIO_led1 = {0} ; // handles for the four LEDs 
-    GPIO_led1.pGPIOx = GPIOC ; // LED1 is connected to GPIOC pin 1
-    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number = GPIO_PIN_1 ; 
-    GPIO_led1.GPIO_PinConfig.GPIO_Pin_Mode = GPIO_MODE_OUT ;
-
-    GPIO_CLK_Control(GPIO_led1.pGPIOx , ENABLE) ; // enable clock for GPIOC
-    GPIO_Init(&GPIO_led1) ; // initialize GPIOC pin 1 as output
-    
-    SYSTICK_Init() ; // initialize SysTick for delay_ms()
-
+{
     while (1) {
-        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, HIGH) ; // turn on LED1 
-        delay_ms(1000) ; // wait for 1 second
-        GPIO_Pin_Write(GPIO_led1.pGPIOx, GPIO_led1.GPIO_PinConfig.GPIO_Pin_Number, LOW) ; // turn off LED1
-        delay_ms(1000) ; // wait for 1 second
-    }    
+        
+    }
 }

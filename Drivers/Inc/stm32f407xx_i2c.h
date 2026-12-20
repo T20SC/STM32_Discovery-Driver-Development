@@ -5,7 +5,10 @@
 #include "../../Utils/Inc/bitmath.h" 
 
 #define I2C_SR1 0U  
-#define I2C_SR2 1U
+#define I2C_SR2 1U 
+
+#define I2C_ACK     0U  //Return Zero for ACK 
+#define I2C_NACK    1U  //Return One for NACK
 
 /*=== I2C SCL Speed ===*/
 #define I2C_SCL_SPEED_S_100K   100000U   //Standard Mode 100Khz

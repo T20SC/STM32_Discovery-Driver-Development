@@ -200,9 +200,9 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
  * @param[in]   - pI2CHandle: Pointer to the I2C handle containing the peripheral base address and configuration.
  * @param[in]   - pTxBuffer: Pointer to the data buffer containing the data to be sent.
  * @param[in]   - Len: Length of the data to be sent (in bytes).
- * @param[in]   - SlaveAddr: 7-bit address of the slave device and 1-bit R/nW bit (0 for write, 1 for read).
- * @param[in]   - Sr: Repeated start condition flag (1 for repeated start, 0 for stop condition).
- * @return      - uint8_t
+ * @param[in]   - SlaveAddr: 7-bit address, unshifted (the function shifts it and clears R/nW)
+ * @param[in]   - Sr: 0: send STOP at the end, nonzero: keep the bus for a repeated start.
+ * @return      - uint8_t : ACK (0) on success, NACK (1) if the slave did not acknowledge.
  * @note        - This function generates a start condition, sends the slave address, and transmits the data bytes in a blocking manner.
  *=====================================================================*/
 uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) {  
@@ -233,7 +233,7 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
             //If NACK is received from the slave (AF = 1), generate STOP condition and return 
             CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);   // clear the sticky flag
             SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
-            return SET; //Return from the function as the slave did not acknowledge the address
+            return I2C_NACK; //Return from the function as the slave did not acknowledge the address
         }
     } 
     //5. Clear the ADDR flag by reading by reading SR2 (RM: Page 863) / SR1 Was Read by step 4
@@ -250,7 +250,7 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
             if (I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_SR1_AF, I2C_SR1)) {
                 CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);
                 SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
-                return SET;
+                return I2C_NACK;
             }
         } 
         pI2CHandle->pI2Cx->DR = *pTxBuffer ; //Write the Data to the Data Register (DR) to send it on the bus
@@ -267,7 +267,7 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
         if (I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_SR1_AF, I2C_SR1)) {
             CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);
             SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
-            return SET;
+            return I2C_NACK;
         }
     } 
 
@@ -276,5 +276,5 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
         SET_BIT(pI2CHandle->pI2Cx->CR1, I2C_CR1_STOP);
     }
     
-    return RESET ; //Return from the function as the data has been sent successfully
+    return I2C_ACK ; //Return from the function as the data has been sent successfully
 } 
