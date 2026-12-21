@@ -165,3 +165,26 @@ void Serial_PrintInt(int32_t n)
     Serial_Print(b);
 }
 
+/*=======================================================================
+ * @fn          - Serial_PrintHex
+ * @brief       - Converts an unsigned 32-bit integer into an
+ *                8-character, null-terminated hexadecimal string
+ *                and transmits it through UART4.
+ *
+ * @param[in]   - n: Unsigned 32-bit integer to convert and transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Uses uint_to_hex_str() to convert the integer into
+ *                ASCII hexadecimal characters.
+ *               - The output always contains exactly 8 hexadecimal
+ *                 digits, including leading zeros.
+ *               - HEX_BUF must be at least 9 bytes to
+ *                 accommodate 8 characters and '\0'.
+ *=====================================================================*/
+void Serial_PrintHex(uint32_t n)
+{
+    char b[HEX_BUF];
+    uint_to_hex_str(b, n);
+    Serial_Print(b);
+}
