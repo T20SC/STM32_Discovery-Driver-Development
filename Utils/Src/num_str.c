@@ -121,3 +121,46 @@ void uint_to_hex_str(char *buf, uint32_t n)
     }
     buf[8] = '\0';
 }
+
+
+/*
+ * ---------------------------------------------------------
+ * Function: uint_to_bin_str
+ *
+ * Description:
+ *      Converts an unsigned 32-bit integer into a
+ *      32-character, null-terminated binary string.
+ *
+ *      Each binary digit represents 1 bit.
+ *      The function extracts each bit using right shifts
+ *      and a bitwise AND mask (0x1), then adds '0' to
+ *      convert the numerical bit (0 or 1) into its
+ *      corresponding ASCII character ('0' or '1').
+ *
+ *      Bits are extracted from the most significant bit
+ *      (MSB) to the least significant bit (LSB).
+ *
+ *      Leading zeros are preserved, so the output always
+ *      contains exactly 32 binary characters.
+ *
+ * Parameters:
+ *      buf - Pointer to the destination character buffer.
+ *            Must have at least BIN_BUF bytes.
+ *
+ *      n   - Unsigned 32-bit integer to convert.
+ *
+ * Returns:
+ *      Does not return a value.
+ *
+ * Note:
+ *      BIN_BUF must be at least 33 bytes to accommodate
+ *      32 binary characters and '\0'.
+ * ---------------------------------------------------------
+ */
+void uint_to_hex_str(char *buf, uint32_t n)
+{
+    for (uint32_t i = 0; i < 32U; i++) {
+        buf[i] = (char)('0' + ((n >> (31U - i)) & 1U)); 
+    }
+    buf[32] = '\0';
+}
