@@ -139,4 +139,29 @@ void Serial_PrintUInt(uint32_t n) {
     char b[UINT_BUF];
     uint_to_str(b, n); 
     Serial_Print(b); 
+} 
+
+/*=======================================================================
+ * @fn          - Serial_PrintInt
+ * @brief       - Converts a signed 32-bit integer into a
+ *                null-terminated decimal string and transmits it
+ *                through UART4.
+ *
+ * @param[in]   - n: Signed 32-bit integer to convert and transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Uses int_to_str() to convert the integer into
+ *                ASCII decimal characters.
+ *               - Supports both positive and negative values.
+ *               - NUM_INT_BUF must be at least 12 bytes to
+ *                 accommodate the maximum negative value
+ *                  (-2147483648) and '\0'.
+ *=====================================================================*/
+void Serial_PrintInt(int32_t n)
+{
+    char b[INT_BUF];
+    int_to_str(b, n);
+    Serial_Print(b);
 }
+
