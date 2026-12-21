@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 uint32_t uint_to_str(char *buf, uint32_t n) ; 
-uint32_t int_to_str(char *buf, int32_t n) ;
+uint32_t int_to_str(char *buf, int32_t n) ; 
+void uint_to_hex_str(char *buf, uint32_t n) ;
 
 #endif /* NUM_STR_H_ */
