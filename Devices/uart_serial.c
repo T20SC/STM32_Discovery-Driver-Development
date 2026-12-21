@@ -51,3 +51,31 @@ void Serial_Begin(uint32_t baud)
     UART_CLK_Control(UART4, ENABLE);
     UART_Init(&huart);
 }
+
+/*=======================================================================
+ * @fn          - Serial_Print
+ * @brief       - Transmits a null-terminated string through UART4.
+ *
+ *                Calculates the length of the input string by iterating
+ *                through its characters until the null terminator ('\0')
+ *                is reached, then sends the string using UART_SendData().
+ *
+ * @param[in]   - s: Pointer to the null-terminated string to transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - The function uses the global UART handle (huart)
+ *                initialized by Serial_Begin().
+ *
+ *                - The null terminator is not transmitted.
+ *                - UART_SendData() sends the string as a sequence
+ *                  of bytes using UART4.
+ *=====================================================================*/
+void Serial_Print(const char *s)
+{
+    uint32_t len = 0;
+    while (s[len] != '\0') { 
+        len++;
+    }
+    UART_SendData(&huart, (uint8_t *)s, len);
+}
