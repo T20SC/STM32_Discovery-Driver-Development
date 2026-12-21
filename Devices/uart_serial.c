@@ -78,4 +78,22 @@ void Serial_Print(const char *s)
         len++;
     }
     UART_SendData(&huart, (uint8_t *)s, len);
+} 
+
+/*=======================================================================
+ * @fn          - Serial_Newline
+ * @brief       - Sends a carriage return followed by a line feed
+ *                through UART4 to move the terminal cursor to the
+ *                beginning of the next line.
+ *
+ * @param[in]   - None.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Uses Serial_Print() to transmit the "\r\n" sequence.
+ *                - '\r' moves the cursor to the beginning of the line.
+ *                - '\n' moves the cursor down to the next line.
+ *=====================================================================*/
+void Serial_Newline(void) { 
+    Serial_Print("\r\n"); 
 }
