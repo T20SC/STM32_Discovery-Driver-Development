@@ -1,4 +1,6 @@
-#include "../Devices/Inc/uart_serial.h" 
+#include "../../Devices/Inc/uart_serial.h"  
+#include "../../Utils/Inc/num_str.h"
+#include "../../Drivers/Inc/stm32f407xx_uart.h" 
 
 static UART_Handle_t huart;              /* UART4 settings, private to this file */ 
 
@@ -115,4 +117,26 @@ void Serial_Newline(void) {
 void Serial_Println(const char *s) { 
     Serial_Print(s); 
     Serial_Newline(); 
+}
+
+/*=======================================================================
+ * @fn          - Serial_PrintUInt
+ * @brief       - Converts an unsigned 32-bit integer into a
+ *                null-terminated decimal string and transmits it
+ *                through UART4.
+ *
+ * @param[in]   - n: Unsigned 32-bit integer to convert and transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Uses uint_to_str() to convert the integer into
+ *                ASCII decimal characters.
+ *                - Uses Serial_Print() to transmit the resulting string.
+ *                - UINT_BUF must provide enough space for the maximum
+ *                  uint32_t value (10 digits + '\0' = 11 bytes).
+ *=====================================================================*/
+void Serial_PrintUInt(uint32_t n) { 
+    char b[UINT_BUF];
+    uint_to_str(b, n); 
+    Serial_Print(b); 
 }
