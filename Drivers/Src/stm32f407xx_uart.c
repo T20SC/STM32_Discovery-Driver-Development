@@ -346,7 +346,7 @@ void UART_DeInit(UART_RegDef_t *pUARTx) {
 void UART_SendData(UART_Handle_t *pUARTHandle ,uint8_t *pTxBuffer, uint32_t Len) { 
     uint16_t *pData ;  
  
-    for(uint8_t i = 0 ; i< Len ; i++) { 
+    for(uint32_t i = 0 ; i< Len ; i++) { 
  
         // wait until the data register is empty so the next frame can be written
         while(UART_GetFlag_Status(pUARTHandle->pUARTx , UART_SR_TXE) == 0) { 

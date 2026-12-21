@@ -16,6 +16,7 @@
  ******************************************************************************
  */
 #include <stdint.h>
+
 #include "../Drivers/Inc/stm32f407xx.h"
 #include "../Drivers/Inc/stm32f407xx_gpio.h" 
 #include "../Drivers/Inc/stm32f407xx_i2c.h"
@@ -30,5 +31,55 @@ int main(void)
 {
     while (1) {
         
+    }
+}
+
+#include "../Drivers/Inc/stm32f407xx_spi.h"  
+#include "../Drivers/Inc/stm32f407xx_gpio.h"   
+#include "../Drivers/Inc/stm32f407xx_uart.h"
+#include "../Drivers/Inc/stm32f407xx.h"  
+#include "../Devices/Inc/Seven_Segment.h" 
+#include "../Devices/Inc/LCD.h" 
+#include "../Drivers/Inc/stm32f407xx_systick.h" 
+#include "../Drivers/Inc/stm32f407xx_rcc.h"
+#include <string.h>
+
+
+
+#define TEST_BAUD   115200U
+#define GAP_MS      10U
+
+int main(void)
+{
+    uint32_t Clk = RCC_GetAPB1_CLK() ; 
+    SYSTICK_Init();
+
+    GPIO_Handle_t GPIO_UART = {0};
+    GPIO_UART.pGPIOx = GPIOC;
+    GPIO_UART.GPIO_PinConfig.GPIO_Pin_Number  = GPIO_PIN_10;
+    GPIO_UART.GPIO_PinConfig.GPIO_Pin_Mode    = GPIO_MODE_AF;
+    GPIO_UART.GPIO_PinConfig.GPIO_AltFun_Mode = GPIO_AF_UART4;
+
+    GPIO_CLK_Control(GPIO_UART.pGPIOx, ENABLE);
+    GPIO_Init(&GPIO_UART);
+
+    UART_Handle_t huart = {0};
+    huart.pUARTx = UART4;
+    huart.UARTConfig.UART_BaudRate      = TEST_BAUD;
+    huart.UARTConfig.UART_WordLength    = UART_WordLength_8;
+    huart.UARTConfig.UART_ParityControl = UART_ParityControl_None;
+    huart.UARTConfig.UART_NStopBits     = UART_NStopBits_1;
+    huart.UARTConfig.UART_Mode          = UART_Mode_TX;
+    huart.UARTConfig.UART_HWFlowControl = UART_HW_FC_NONE;
+    huart.UARTConfig.UART_OverSampling  = UART_OVER_16;
+
+    UART_CLK_Control(huart.pUARTx, ENABLE);
+    UART_Init(&huart);
+
+    const char msg[] = "Doom\r\n";
+
+    while (1) {
+        UART_SendData(&huart, (uint8_t *)msg, strlen(msg));
+        delay_ms(GAP_MS);
     }
 }
