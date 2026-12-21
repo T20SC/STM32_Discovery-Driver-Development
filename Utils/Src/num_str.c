@@ -157,7 +157,7 @@ void uint_to_hex_str(char *buf, uint32_t n)
  *      32 binary characters and '\0'.
  * ---------------------------------------------------------
  */
-void uint_to_hex_str(char *buf, uint32_t n)
+void uint_to_bin_str(char *buf, uint32_t n)
 {
     for (uint32_t i = 0; i < 32U; i++) {
         buf[i] = (char)('0' + ((n >> (31U - i)) & 1U)); 

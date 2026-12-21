@@ -188,3 +188,27 @@ void Serial_PrintHex(uint32_t n)
     uint_to_hex_str(b, n);
     Serial_Print(b);
 }
+
+/*=======================================================================
+ * @fn          - Serial_PrintBin
+ * @brief       - Converts an unsigned 32-bit integer into a
+ *                32-character, null-terminated binary string
+ *                and transmits it through UART4.
+ *
+ * @param[in]   - n: Unsigned 32-bit integer to convert and transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Uses uint_to_bin_str to convert the integer into
+ *                ASCII binary characters.
+ *               - The output always contains exactly 32 binary
+ *                  digits, including leading zeros.
+ *               - BIN_BUF must be at least 33 bytes to
+ *                  accommodate 32 characters and '\0'.
+ *=====================================================================*/
+void Serial_PrintBin(uint32_t n)
+{
+    char b[BIN_BUF];
+    uint_to_bin_str(b, n);
+    Serial_Print(b);
+}
