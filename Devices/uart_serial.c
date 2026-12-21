@@ -96,4 +96,23 @@ void Serial_Print(const char *s)
  *=====================================================================*/
 void Serial_Newline(void) { 
     Serial_Print("\r\n"); 
+} 
+
+/*=======================================================================
+ * @fn          - Serial_Println
+ * @brief       - Transmits a null-terminated string through UART4
+ *                followed by a newline sequence.
+ *
+ * @param[in]   - s: Pointer to the null-terminated string to transmit.
+ *
+ * @return      - Does not return a value.
+ *
+ * @note        - Calls Serial_Print() to transmit the string, followed
+ *                by Serial_Newline() to move the terminal cursor to
+ *                the beginning of the next line.
+ *                - The newline sequence consists of "\r\n".
+ *=====================================================================*/
+void Serial_Println(const char *s) { 
+    Serial_Print(s); 
+    Serial_Newline(); 
 }
