@@ -110,6 +110,7 @@
 uint8_t OLED_WriteCommand(I2C_Handle_t *oled, uint8_t cmd) ; 
 uint8_t OLED_Display_OFF(I2C_Handle_t *oled) ; 
 uint8_t OLED_Display_ON(I2C_Handle_t *oled) ; 
-uint8_t OLED_WriteData(I2C_Handle_t *oled, uint8_t data) ;
+uint8_t OLED_WriteData(I2C_Handle_t *oled, uint8_t data) ; 
+uint8_t OLED_Init(I2C_Handle_t *oled) ;
 
 #endif /*OLED_H_*/
