@@ -18,7 +18,12 @@
 //  Control byte = [Co][D/C#][000000] 
 //  Co = 1: the D/C# choice applies only to the next byte in the transfer 
 #define OLED_CTRL_CMD_SINGLE  0x80   // Co=1, D/C#=0: next byte is a command
-#define OLED_CTRL_DATA_SINGLE 0xC0   // Co=1, D/C#=1: next byte is display data
+#define OLED_CTRL_DATA_SINGLE 0xC0   // Co=1, D/C#=1: next byte is display data 
+
+//Commands 
+#define DISPLAY_OFF     0xAE    //Display Command : 0ff
+#define DISPLAY_ON      0xAF    //Display Command : on
+
 
 uint8_t OLED_WriteCommand(I2C_Handle_t *oled, uint8_t cmd) ; 
 
