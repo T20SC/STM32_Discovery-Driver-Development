@@ -32,4 +32,18 @@ uint8_t OLED_Display_OFF(I2C_Handle_t *oled) {
  *=====================================================================*/
 uint8_t OLED_Display_ON(I2C_Handle_t *oled) { 
     return OLED_WriteCommand(oled , DISPLAY_ON) ;
+} 
+
+/*=======================================================================
+ * @fn          - OLED_WriteData
+ * @brief       - Transmits a single display data byte to the SSD1306.
+ * @param[in]   - oled: Pointer to the I2C handle used for OLED communication.
+ * @param[in]   - data: Data byte to be written into the SSD1306 GDDRAM.
+ * @return      - Returns the status of the I2C transmission.
+ * @note        - Prepends the OLED data control byte (0x40) before
+ *                transmitting the actual data byte.
+ *=====================================================================*/
+uint8_t OLED_WriteData(I2C_Handle_t *oled, uint8_t data) { 
+    uint8_t buffer[2] = {OLED_CTRL_DATA , data} ; 
+    return I2C_MasterSendData(oled, buffer, 2, OLED_I2C_ADDRESS_L, 0); // Send data over I2C
 }
