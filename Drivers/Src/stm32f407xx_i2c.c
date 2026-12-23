@@ -313,17 +313,23 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
     (void)dummy_read ; //Suppress unused variable warning 
 
     while(Len > 0) { 
-       while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) {
-            if(Len == 1) { 
+       while(I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) {
+            if(Len == 2) { 
                 CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
                 SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; 
                 *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
+                pRxBuffer++ ; 
                 Len-- ; 
             }   
 
-            else if(Len > 1) { 
+            else if(Len > 2) { 
                 *pRxBuffer = pI2CHandle->pI2Cx->DR ; 
                 pRxBuffer++ ; 
+                Len-- ; 
+            } 
+
+            else if(Len == 1) { 
+                *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
                 Len-- ; 
             }
         }
