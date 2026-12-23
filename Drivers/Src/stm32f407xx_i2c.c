@@ -326,9 +326,11 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
                 pRxBuffer++ ; 
                 Len-- ; 
             }
-    }
+        }
 
-}  
+    }  
+
+SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
 
 if(Sr == 0) { 
     SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
