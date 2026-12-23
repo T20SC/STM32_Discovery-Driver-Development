@@ -330,9 +330,11 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
         //Short 1 Byte Recieve 
         CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
         uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
-        (void)dummy_read ; //Suppress unused variable warning
-        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
-
+        (void)dummy_read ; //Suppress unused variable warning 
+        
+        if(Sr == 0) { 
+            SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
+        }
 
         while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) { 
             //wait until RXNE is Set
