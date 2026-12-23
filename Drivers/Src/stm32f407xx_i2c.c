@@ -298,6 +298,10 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
  *=====================================================================*/
 uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) {  
 
+    if (Len == 0) {
+        return I2C_ACK;
+    }
+
     while(GET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP)) { 
         //Loop Until Stop bit is cleared
     } 
@@ -331,7 +335,7 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
         CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
         uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
         (void)dummy_read ; //Suppress unused variable warning 
-        
+
         if(Sr == 0) { 
             SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
         }
@@ -344,15 +348,36 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
         return I2C_ACK ;
     }
 
-    uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
-    (void)dummy_read ; //Suppress unused variable warning 
+    else { 
+        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
+        uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
+        (void)dummy_read ; //Suppress unused variable warning 
+        while(Len != 0) { 
+            if(Len == 1) { 
+                CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;   
+                if(Sr == 0) { 
+                    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
+                } 
+                while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) { 
+                    //Wait until RXNE is Set
+                }
+                *pRxBuffer = pI2CHandle->pI2Cx->DR ;
+                SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
+                return I2C_ACK ;
+            } 
+            else { 
+                while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) { 
+                    //Wait until RXNE is Set
+                }
+                *pRxBuffer = pI2CHandle->pI2Cx->DR ; 
+                pRxBuffer++ ; 
+                --Len ;
+            } 
+        }
+    }
     
     
 SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
-
-if(Sr == 0) { 
-    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
-} 
   
 return I2C_ACK ; 
 }
