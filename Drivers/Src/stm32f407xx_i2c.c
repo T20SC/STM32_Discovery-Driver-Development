@@ -278,3 +278,58 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
     
     return I2C_ACK ; //Return from the function as the data has been sent successfully
 } 
+
+
+uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) {  
+
+    while(GET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP)) { 
+        //Loop Until Stop bit is cleared
+    } 
+
+    SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ;  
+    
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_SB , I2C_SR1)) { 
+        //Wait until SB flag is set in SR1 register (SB = 1)
+        //Reading the SR1 register clears the SB flag (RM: Page 863) 
+    } 
+
+    SlaveAddr = SlaveAddr << 1 ; //Left Shift the Slave Address by 1 to make space for R/nW bit (Bit 0)
+    SlaveAddr |= (1U) ; //Set the R/nW bit (Bit 0) to indicate Read operation (0 = Write, 1 = Read)  
+    pI2CHandle->pI2Cx->DR = SlaveAddr ; //Write the Slave Address to the Data Register (DR) to send it on the bus 
+
+
+    while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_ADDR , I2C_SR1)) { 
+        //Wait until ADDR flag is set in SR1 register (ADDR = 1)
+        //Reading the SR1 register followed by reading the SR2 register clears the ADDR flag (RM: Page 863)  
+
+        if(I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_AF , I2C_SR1)) { 
+            //If NACK is received (AF = 1), generate STOP condition and return 
+            CLR_BIT(pI2CHandle->pI2Cx->SR1, I2C_SR1_AF);   // clear the sticky flag
+            SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
+            return I2C_NACK; //Return from the function as the slave did not acknowledge the address
+        } 
+    } 
+    uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
+    (void)dummy_read ; //Suppress unused variable warning 
+
+    while(Len > 0) { 
+       while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) {
+            if(Len == 1) { 
+                CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
+                SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; 
+                *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
+                Len-- ; 
+            }   
+
+            else if(Len > 1) { 
+                *pRxBuffer = pI2CHandle->pI2Cx->DR ; 
+                pRxBuffer++ ; 
+                Len-- ; 
+            }
+    }
+
+    if(Sr == 0) { 
+        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
+    } 
+    return I2C_ACK ; 
+}
