@@ -280,6 +280,22 @@ uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint3
 } 
 
 
+/*=======================================================================
+ * @fn          - I2C_MasterReceiveData
+ * @brief       - Reads data from a slave as master (blocking).
+ * @param[in]   - pI2CHandle: Pointer to the I2C handle.
+ * @param[out]  - pRxBuffer: Where the received bytes are stored.
+ * @param[in]   - Len: Number of bytes to read (at least 1).
+ * @param[in]   - SlaveAddr: 7-bit slave address, not shifted.
+ * @param[in]   - Sr: 0 sends STOP at the end, 1 keeps the bus for a
+ *                repeated start.
+ * @return      - I2C_ACK on success, I2C_NACK if the slave did not
+ *                acknowledge its address.
+ * @note        - ACKs every byte except the last one, which is NACKed.
+ *              - Leaves ACK enabled on return after a successful read.
+ *              - Has no timeout, so a stuck bus will hang it.
+ *              - 2-byte reads do not use the POS method yet.
+ *=====================================================================*/
 uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) {  
 
     while(GET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP)) { 
@@ -308,35 +324,28 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
             SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; //Set the STOP bit in CR1 to generate Stop Condition (Bit 9)
             return I2C_NACK; //Return from the function as the slave did not acknowledge the address
         } 
-    } 
-    uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
-    (void)dummy_read ; //Suppress unused variable warning 
-
-    while(Len > 0) { 
-       while(I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) {
-            if(Len == 2) { 
-                CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
-                SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ; 
-                *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
-                pRxBuffer++ ; 
-                Len-- ; 
-            }   
-
-            else if(Len > 2) { 
-                *pRxBuffer = pI2CHandle->pI2Cx->DR ; 
-                pRxBuffer++ ; 
-                Len-- ; 
-            } 
-
-            else if(Len == 1) { 
-                CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;  //In case of 1 Byte Data
-                *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
-                Len-- ; 
-            }
-        }
-
     }  
 
+    if(Len == 1) { 
+        //Short 1 Byte Recieve 
+        CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ; 
+        uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
+        (void)dummy_read ; //Suppress unused variable warning
+        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_STOP) ;
+
+
+        while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx , I2C_SR1_RXNE , I2C_SR1)) { 
+            //wait until RXNE is Set
+        }
+        *pRxBuffer = pI2CHandle->pI2Cx->DR ;
+        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
+        return I2C_ACK ;
+    }
+
+    uint32_t dummy_read = pI2CHandle->pI2Cx->SR2 ; //Read SR2 Register
+    (void)dummy_read ; //Suppress unused variable warning 
+    
+    
 SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
 
 if(Sr == 0) { 
