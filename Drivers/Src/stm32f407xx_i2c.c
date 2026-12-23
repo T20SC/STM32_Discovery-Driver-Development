@@ -329,6 +329,7 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
             } 
 
             else if(Len == 1) { 
+                CLR_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;  //In case of 1 Byte Data
                 *pRxBuffer = pI2CHandle->pI2Cx->DR ;  
                 Len-- ; 
             }
