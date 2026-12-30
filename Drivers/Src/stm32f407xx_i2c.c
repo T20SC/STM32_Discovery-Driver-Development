@@ -1,5 +1,4 @@
-#include "../Inc/stm32f407xx_i2c.h"  
-#include "../Inc/stm32f407xx_rcc.h" 
+#include "../Inc/stm32f407xx_i2c.h"   
 
 /*=======================================================================
  * @fn          - I2C_GetFlagStatus
@@ -380,4 +379,19 @@ uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , ui
 SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_ACK) ;
   
 return I2C_ACK ; 
+} 
+
+/**
+ * @brief  Enables or disables an I2C interrupt in the NVIC.
+ *
+ * @param  IRQNumber  I2C event or error IRQ number (e.g. I2C1_IRQ_EV).
+ * @param  status     ENABLE or DISABLE.
+ *
+ * @return None
+ *
+ * @note   Wrapper around NVIC_IRQConfig. It does not set the I2C interrupt
+ *         enable bits in CR2.
+ */
+void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) { 
+    NVIC_IRQConfig(IRQNumber , status) ;
 }

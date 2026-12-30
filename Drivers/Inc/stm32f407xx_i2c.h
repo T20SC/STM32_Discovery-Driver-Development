@@ -2,7 +2,10 @@
 #define STM32F407XX_I2C_H_
 
 #include "stm32f407xx.h"    
-#include "../../Utils/Inc/bitmath.h" 
+#include "../../Utils/Inc/bitmath.h"   
+#include "../Inc/stm32f407xx_rcc.h"  
+#include "stm32f407xx_nvic.h"
+
 
 #define I2C_SR1 0U  
 #define I2C_SR2 1U 
