@@ -30,7 +30,7 @@
 typedef struct {
 
     uint32_t I2C_SCLSpeed ;         //Options at @I2C_SCLSpeed
-    uint8_t I2C_DeviceAddress ;     //7-bit device address (maps to OAR1: ADD[7:1])
+    uint8_t I2C_DeviceAddress ;     //7-bit (own) device address (maps to OAR1: ADD[7:1])
     uint8_t I2C_ACKControl ;        //Options at @I2C_ACKControl
     uint16_t I2C_FMDutyCycle ;      //Options at @I2C_FMDutyCycle
 
@@ -39,7 +39,17 @@ typedef struct {
 typedef struct {
 
     I2C_RegDef_t *pI2Cx ;           //Holds the Base Address of I2Cx(1:3) Peripheral
-    I2C_Config_t I2CConfig ;        //Holds the I2Cx(1:3) Configs
+    I2C_Config_t I2CConfig ;        //Holds the I2Cx(1:3) Configs 
+
+    /* Interrupt Based Fields */ 
+    uint8_t *pTxBuffer ;            //Store TX Buffer Address <App>
+    uint8_t *pRxBuffer ;            //Store RX Buffer Address <App>
+    uint32_t TxLen;                 //Store TX Length
+    uint32_t RxLen;                 //Store RX Length
+    uint8_t  DevAddr;               //External Device Address 
+    volatile uint8_t TxRxState;     //Store Communication State <I2C_READY , I2C_BUSY_RX , I2C_BUSY_TX>
+    uint32_t RxSize;                //Store RX Size
+    uint8_t  Sr;                    //Store Repeated Start Value
 
 }I2C_Handle_t;
 
