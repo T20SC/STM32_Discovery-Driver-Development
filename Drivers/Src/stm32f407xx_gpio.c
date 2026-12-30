@@ -461,54 +461,6 @@ void GPIO_Pin_Toggle(GPIO_RegDef_t *pGPIOx , uint8_t PinNumber) {
     TOG_BIT(pGPIOx->ODR , PinNumber) ;
 }
 
-void GPIO_IRQ_Config(uint8_t IRQNumber , uint8_t ENorDI) {
-    if(ENorDI == ENABLE) {
-        //Enable the interrupt in the NVIC (Nested Vectored Interrupt Controller)
-        if(IRQNumber <= 31) {
-            // Set the corresponding bit in NVIC_ISER0 to enable the interrupt
-            *NVIC_ISER0 |= (1U << IRQNumber) ;
-        }
-        else if(IRQNumber > 31 && IRQNumber < 64) {
-            // Set the corresponding bit in NVIC_ISER1 to enable the interrupt
-            *NVIC_ISER1 |= (1U << (IRQNumber % 32)) ;
-        }
-        else if(IRQNumber >= 64 && IRQNumber < 96) {
-            // Set the corresponding bit in NVIC_ISER2 to enable the interrupt
-            *NVIC_ISER2 |= (1U << (IRQNumber % 64)) ;
-        }
-    }
-    else if(ENorDI == DISABLE) {
-        //Disable the interrupt in the NVIC (Nested Vectored Interrupt Controller)
-        if(IRQNumber <= 31) {
-            // Set the corresponding bit in NVIC_ICER0 to disable the interrupt
-            *NVIC_ICER0 |= (1U << IRQNumber) ;
-        }
-        else if(IRQNumber > 31 && IRQNumber < 64) {
-            // Set the corresponding bit in NVIC_ICER1 to disable the interrupt
-            *NVIC_ICER1 |= (1U << (IRQNumber % 32)) ;
-        }
-        else if(IRQNumber >= 64 && IRQNumber < 96) {
-            // Set the corresponding bit in NVIC_ICER2 to disable the interrupt
-            *NVIC_ICER2 |= (1U << (IRQNumber % 64)) ;
-        }
-    }
-}
-
-
-//Handle the overflow !!!!!!!!!!!!!!!!!! uint32_t
-void GPIO_IRQ_Priority_Config(uint8_t IRQNumber , uint32_t IRQPriority) {
-    uint8_t IPRX = IRQNumber / 4 ; // Determine which IPR register to use (0-59)
-    uint8_t IPRX_POS = ( (IRQNumber % 4) * 8 ) ; // Determine the position within the IPR register (0-3)
-    uint8_t Shift = IPRX_POS + (8 -NO_OF_PR_BITS) ; //The First 4-bits are reserved , shift by (8-NO_PR) = 4  
-
-    uint32_t tmp = *(NVIC_IPR_BASE_ADDR + IPRX);   
-
-    tmp &= ~(0xFFU << IPRX_POS);   // Clear the 8 bits for the interrupt priority
-    tmp |= ( IRQPriority << (Shift) );    // Set the priority for the interrupt
-    *(NVIC_IPR_BASE_ADDR + IPRX) = tmp;
-
-}
-
 void GPIO_IRQ_Handling(uint8_t PinNumber) {
 
     if(GET_BIT(EXTI->PR , PinNumber) == 1) {

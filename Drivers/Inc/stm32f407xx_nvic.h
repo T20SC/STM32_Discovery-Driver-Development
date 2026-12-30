@@ -3,8 +3,7 @@
 
 #include "stm32f407xx.h"
 
-void NVIC_IRQConfig(uint8_t IRQNumber, uint8_t status) ;
-void NVIC_PriorityConfig(uint8_t IRQNumber, uint8_t Priority) ; 
-void NVIC_IRQHandling(uint8_t PinNumber) ;
+void NVIC_IRQConfig(uint8_t IRQNumber, uint8_t status) ;        // enable/disable the NVIC interrup
+void NVIC_PriorityConfig(uint8_t IRQNumber, uint8_t Priority) ; // set the NVIC interrupt priority
 
 #endif /* STM32F407XX_NVIC_H_ */
