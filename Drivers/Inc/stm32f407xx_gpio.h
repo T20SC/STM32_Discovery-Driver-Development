@@ -169,8 +169,6 @@ void GPIO_Port_Write(GPIO_RegDef_t *pGPIOx , uint16_t Value) ;
 void GPIO_Pin_Toggle(GPIO_RegDef_t *pGPIOx , uint8_t PinNumber) ;
 
 //IRQ Configuration and ISR Handling
-void GPIO_IRQ_Config(uint8_t IRQNumber , uint8_t ENorDI) ;
-void GPIO_IRQ_Priority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;
 void GPIO_IRQ_Handling(uint8_t PinNumber) ;
 
 #endif /* STM32F407XX_GPIO_H_ */
