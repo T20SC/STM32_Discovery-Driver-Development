@@ -77,6 +77,9 @@ uint8_t I2C_MasterReceiveDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , 
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
 void I2C_IRQPriority_Config(uint8_t IRQNumber , uint8_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
 
+void I2C_EV_IRQHandling(I2C_Handle_t *pI2CHandle) ;  //IRQ Handling for Event
+void I2C_ER_IRQHandling(I2C_Handle_t *pI2CHandle) ;  //IRQ Handling for Error
+
 uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx , uint32_t FlagName , uint8_t SRx) ;  // read a status flag from SR1 or SR2
 
 
