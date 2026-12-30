@@ -10,6 +10,10 @@
 #define I2C_ACK     0U  //Return Zero for ACK 
 #define I2C_NACK    1U  //Return One for NACK
 
+#define I2C_READY       0U 
+#define I2C_BUSY_RX     1U 
+#define I2C_BUSY_TX     2U
+
 /*=== I2C SCL Speed ===*/
 #define I2C_SCL_SPEED_S_100K   100000U   //Standard Mode 100Khz
 #define I2C_SCL_SPEED_F_200K   200000U   //Fast Mode 200khz
