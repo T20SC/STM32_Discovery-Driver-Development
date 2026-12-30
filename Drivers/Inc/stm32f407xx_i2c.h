@@ -10,6 +10,7 @@
 #define I2C_ACK     0U  //Return Zero for ACK 
 #define I2C_NACK    1U  //Return One for NACK
 
+//Communication States
 #define I2C_READY       0U 
 #define I2C_BUSY_RX     1U 
 #define I2C_BUSY_TX     2U
@@ -66,6 +67,9 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) ;                         // pulse the RCC 
 
 uint8_t I2C_MasterSendData(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr);  // send data in master mode
 uint8_t I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ;  // receive data in master mode
+
+uint8_t I2C_MasterSendDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ; 
+uint8_t I2C_MasterReceiveDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) ;
 
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) ;  // enable/disable the NVIC interrupt for I2C
 void I2C_IRQPriority_Config(uint8_t IRQNumber , uint32_t IRQPriority) ;  // set the NVIC interrupt priority for I2C 
