@@ -394,4 +394,19 @@ return I2C_ACK ;
  */
 void I2C_IRQInterrupt_Config(uint8_t IRQNumber , uint8_t status) { 
     NVIC_IRQConfig(IRQNumber , status) ;
+} 
+
+/**
+ * @brief  Sets the NVIC priority of an I2C interrupt.
+ *
+ * @param  IRQNumber    I2C event or error IRQ number (e.g. I2C1_IRQ_EV).
+ * @param  IRQPriority  Priority level, 0-15 (lower value = more urgent).
+ *
+ * @return None
+ *
+ * @note   Wrapper around NVIC_PriorityConfig. It does not enable the
+ *         interrupt (see I2C_IRQInterrupt_Config).
+ */
+void I2C_IRQPriority_Config(uint8_t IRQNumber , uint8_t IRQPriority) { 
+    NVIC_PriorityConfig(IRQNumber , IRQPriority) ;
 }
