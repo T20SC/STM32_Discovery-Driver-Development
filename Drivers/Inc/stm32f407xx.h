@@ -568,7 +568,15 @@ typedef struct {
 /*--- I2C FLTR Register Bits ---*/
 #define I2C_FLTR_DNF_L      0U
 #define I2C_FLTR_DNF_H      3U
-#define I2C_FLTR_ANOFF      4U
+#define I2C_FLTR_ANOFF      4U 
+
+/*--- I2C IRQ Numbers ---*/ 
+#define I2C1_IRQ_EV     31U 
+#define I2C1_IRQ_ER     32U 
+#define I2C2_IRQ_EV     33U 
+#define I2C2_IRQ_ER     34U 
+#define I2C3_IRQ_EV     72U 
+#define I2C3_IRQ_ER     73U 
 
 /*==========================================================*/ 
 
