@@ -1,4 +1,13 @@
-#include "../Inc/stm32f407xx_i2c.h"   
+#include "../Inc/stm32f407xx_i2c.h"    
+
+static void I2C_HandleSB(I2C_Handle_t *pI2CHandle);
+static void I2C_HandleADDR(I2C_Handle_t *pI2CHandle);
+static void I2C_HandleBTF(I2C_Handle_t *pI2CHandle);
+static void I2C_HandleSTOPF(I2C_Handle_t *pI2CHandle);
+static void I2C_HandleTXE(I2C_Handle_t *pI2CHandle);
+static void I2C_HandleRXNE(I2C_Handle_t *pI2CHandle); 
+static void I2C_ExecuteAddressPhaseWrite(I2C_RegDef_t *pI2Cx, uint8_t SlaveAddr);
+static void I2C_ExecuteAddressPhaseRead(I2C_RegDef_t *pI2Cx, uint8_t SlaveAddr);
 
 /*=======================================================================
  * @fn          - I2C_GetFlagStatus
