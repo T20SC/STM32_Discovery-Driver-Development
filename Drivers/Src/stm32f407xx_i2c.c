@@ -391,6 +391,47 @@ return I2C_ACK ;
 } 
 
 /**
+ * @brief  Starts an interrupt-based master transmission.
+ *
+ * @param  pI2CHandle  Pointer to the I2C handle.
+ * @param  pTxBuffer   Data to send. Must stay valid until the transfer ends.
+ * @param  Len         Number of bytes to send.
+ * @param  SlaveAddr   7-bit slave address, not shifted.
+ * @param  Sr          Repeated start setting (I2C_SR_ENABLE or I2C_SR_DISABLE).
+ *
+ * @return State on entry: I2C_READY if the request was accepted, otherwise
+ *         I2C_BUSY_TX or I2C_BUSY_RX.
+ *
+ * @note   Saves the transfer details, generates START and enables the event,
+ *         buffer and error interrupts. The address and data are sent by the
+ *         ISR.
+ */
+uint8_t I2C_MasterSendDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
+    uint8_t state = pI2CHandle->TxRxState ;  
+
+    if((state != I2C_BUSY_RX) && (state != I2C_BUSY_TX)) { 
+        pI2CHandle->pTxBuffer = pTxBuffer ;
+		pI2CHandle->TxLen = Len ;
+		pI2CHandle->TxRxState = I2C_BUSY_TX ;
+		pI2CHandle->DevAddr = SlaveAddr ;
+		pI2CHandle->Sr = Sr ; 
+
+        //Generate START Condition 
+        SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ; 
+
+		//enable ITBUFEN Control Bit
+		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITBUFEN) ;  
+
+        //Implement the code to enable ITEVFEN Control Bit
+		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITEVTEN) ;
+
+		//Implement the code to enable ITERREN Control Bit
+        SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITERREN) ;
+    } 
+    return state ;
+}
+
+/**
  * @brief  Enables or disables an I2C interrupt in the NVIC.
  *
  * @param  IRQNumber  I2C event or error IRQ number (e.g. I2C1_IRQ_EV).
