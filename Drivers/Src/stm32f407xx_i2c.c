@@ -487,3 +487,24 @@ static void I2C_ExecuteAddressPhaseRead(I2C_RegDef_t *pI2Cx, uint8_t SlaveAddr)
 {
     pI2Cx->DR = (uint8_t)((SlaveAddr << 1) | 1U);
 }
+
+/**
+ * @brief  Handles the SB event by starting the address phase.
+ *
+ * @param  pI2CHandle  Pointer to the I2C handle.
+ *
+ * @return None
+ *
+ * @note   SB is set after START is generated. It is cleared by reading SR1
+ *         and then writing the address to DR. TxRxState selects whether the
+ *         address is sent for a write or a read.
+ */
+static void I2C_HandleSB(I2C_Handle_t *pI2CHandle)
+{
+    if (pI2CHandle->TxRxState == I2C_BUSY_TX) { 
+        I2C_ExecuteAddressPhaseWrite(pI2CHandle->pI2Cx, pI2CHandle->DevAddr);
+    }  
+    else if (pI2CHandle->TxRxState == I2C_BUSY_RX) { 
+        I2C_ExecuteAddressPhaseRead(pI2CHandle->pI2Cx, pI2CHandle->DevAddr); 
+    }
+}
