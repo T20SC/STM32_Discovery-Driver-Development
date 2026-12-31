@@ -473,3 +473,17 @@ static void I2C_ExecuteAddressPhaseWrite(I2C_RegDef_t *pI2Cx, uint8_t SlaveAddr)
     pI2Cx->DR = (uint8_t)(SlaveAddr << 1);          // R/W = 0 (write)
 } 
 
+/**
+ * @brief  Sends the slave address with the R/W bit set (read).
+ *
+ * @param  pI2Cx      Base address of the I2C peripheral.
+ * @param  SlaveAddr  7-bit slave address, not shifted.
+ *
+ * @return None
+ *
+ * @note   Call only after SB is set and SR1 has been read.
+ */
+static void I2C_ExecuteAddressPhaseRead(I2C_RegDef_t *pI2Cx, uint8_t SlaveAddr)
+{
+    pI2Cx->DR = (uint8_t)((SlaveAddr << 1) | 1U);
+}
