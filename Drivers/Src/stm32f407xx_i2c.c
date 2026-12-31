@@ -422,14 +422,61 @@ uint8_t I2C_MasterSendDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pTxBuffer , uin
 		//enable ITBUFEN Control Bit
 		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITBUFEN) ;  
 
-        //Implement the code to enable ITEVFEN Control Bit
+        //enable ITEVFEN Control Bit
 		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITEVTEN) ;
 
-		//Implement the code to enable ITERREN Control Bit
+		//enable ITERREN Control Bit
         SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITERREN) ;
     } 
     return state ;
+} 
+
+/**
+ * @brief  Starts an interrupt-based master reception.
+ *
+ * @param  pI2CHandle  Pointer to the I2C handle.
+ * @param  pRxBuffer   Where received data is stored. Must stay valid until the
+ *                     transfer ends.
+ * @param  Len         Number of bytes to receive.
+ * @param  SlaveAddr   7-bit slave address, not shifted.
+ * @param  Sr          Repeated start setting (I2C_SR_ENABLE or I2C_SR_DISABLE).
+ *
+ * @return State on entry: I2C_READY if the request was accepted, otherwise
+ *         I2C_BUSY_TX or I2C_BUSY_RX.
+ *
+ * @note   Saves the transfer details, generates START and enables the event,
+ *         buffer and error interrupts. The address is sent and the data is
+ *         received by the ISR.
+ */
+uint8_t I2C_MasterReceiveDataIT(I2C_Handle_t *pI2CHandle , uint8_t *pRxBuffer , uint32_t Len , uint8_t SlaveAddr , uint8_t Sr) { 
+    uint8_t state = pI2CHandle->TxRxState;
+
+	if( (state != I2C_BUSY_TX) && (state != I2C_BUSY_RX))
+	{
+		pI2CHandle->pRxBuffer = pRxBuffer ;
+		pI2CHandle->RxLen = Len ;
+		pI2CHandle->TxRxState = I2C_BUSY_RX ;
+		pI2CHandle->RxSize = Len ; //Rxsize is used in the ISR code to manage the data reception 
+		pI2CHandle->DevAddr = SlaveAddr ;
+		pI2CHandle->Sr = Sr ;
+
+		//Generate START Condition
+		SET_BIT(pI2CHandle->pI2Cx->CR1 , I2C_CR1_START) ;
+
+		//enable ITBUFEN Control Bit
+		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITBUFEN) ;  
+
+        //enable ITEVFEN Control Bit
+		SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITEVTEN) ;
+
+		//enable ITERREN Control Bit
+        SET_BIT(pI2CHandle->pI2Cx->CR2 , I2C_CR2_ITERREN) ;
+		
+	}
+
+	return state;
 }
+
 
 /**
  * @brief  Enables or disables an I2C interrupt in the NVIC.
